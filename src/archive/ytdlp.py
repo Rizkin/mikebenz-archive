@@ -60,6 +60,8 @@ def scrub_args(args: list[str], secrets: tuple[str, ...] | list[str] = ()) -> li
 
 
 _ERROR_RULES: list[tuple[re.Pattern, str]] = [
+    (re.compile(r"Could not copy \w+ cookie database|Failed to decrypt|"
+                r"decrypting cookies|App-Bound", re.I), "cookie_db_error"),
     (re.compile(r"HTTP Error (\d{3})", re.I), "http_error"),
     (re.compile(r"Private video|Sign in if you", re.I), "private_video"),
     (re.compile(r"[Ll]ogin required|Sign in to confirm|--cookies", re.I), "login_required"),

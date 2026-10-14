@@ -164,7 +164,13 @@ class ContextFetcher:
             while True:
                 end = offset + self.chunk_size - 1
                 resp = self.request.get(
-                    url, headers={"Range": f"bytes={offset}-{end}"}
+                    url,
+                    headers={
+                        "Range": f"bytes={offset}-{end}",
+                        # gzip on a byte-range slice is undecompressible
+                        # (observed live on abs.twimg.com); force identity.
+                        "Accept-Encoding": "identity",
+                    },
                 )
                 last_status = resp.status
 

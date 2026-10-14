@@ -16,5 +16,8 @@ cookies*
 !tests/fixtures/cookies_synthetic.json
 *.log
 
-# Auth-handoff local state (cookie jars, browser profile, caches)
-archive/cache/
+# Archive data is local-only (cookies, media, manifests, profiles);
+# keep only .gitkeep sentinels so the directory skeleton survives
+archive/**
+!archive/**/
+!archive/**/.gitkeep

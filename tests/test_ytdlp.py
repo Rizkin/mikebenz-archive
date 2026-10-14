@@ -50,6 +50,12 @@ def test_classify_rate_limit_and_unavailable():
     assert ytdlp.classify_error("ERROR: Video unavailable") == ("unavailable", None)
 
 
+def test_classify_cookie_db_error():
+    cls, status = ytdlp.classify_error(
+        "ERROR: Could not copy Chrome cookie database. See https://github.com/yt-dlp/yt-dlp/issues/7271")
+    assert cls == "cookie_db_error" and status is None
+
+
 def test_run_ytdlp_version_success():
     result = ytdlp.run_ytdlp(["--version"])
     assert result["outcome"] == "success"
