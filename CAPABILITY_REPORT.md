@@ -12,7 +12,7 @@ Date: 2026-10-14. No credentials, cookies, or account data in this file.
 | ffprobe | 9.0.1-essentials | verification tool present |
 | winget | 1.29.380 | available for future installs |
 | Node.js | 25.6.0 | for Playwright (Phase B) |
-| yt-dlp | **not installed** | install into pinned env in Phase B |
+| yt-dlp | 2025.09.26 (venv) | installed in Phase B — see below |
 
 ## GPU — DEVIATION FROM PLAN
 
@@ -29,6 +29,22 @@ Date: 2026-10-14. No credentials, cookies, or account data in this file.
 ## Network / accounts
 
 - No live network calls made in Phase A. No credentials requested or stored.
+
+## Phase B env
+
+Date: 2026-10-14. Pinned environment created with `uv venv --python 3.13` (CPython 3.13.3) + `uv pip install -e ".[phase_b]"`. Both pins in `pyproject.toml` resolved exactly as written — **no pin changes**.
+
+| Package | Resolved version | Verification |
+|---|---|---|
+| yt-dlp | 2025.09.26 | `.venv/Scripts/yt-dlp.exe --version` → `2025.09.26` |
+| playwright | 1.55.0 | `importlib.metadata.version('playwright')` → `1.55.0` (note: the `playwright` module has no `__version__` attribute) |
+
+Transitive deps installed: greenlet 3.5.6, pyee 13.0.1, typing-extensions 4.16.0. No lockfile generated (`uv pip install` does not write `uv.lock`).
+
+Browsers (`playwright install chromium`):
+- **Chromium 140.0.7339.16** (build 1187, matches playwright 1.55.0) — already present in the machine's ms-playwright cache; no new download needed. Launch verified locally (`about:blank` only, no live sites).
+- **Firefox 141.0** (build 1490) is *available* for this playwright version but **not installed** — only Chromium was installed, per plan.
+- No yt-dlp or Playwright activity against live sites; no cookies, no login.
 
 ## Open items
 
