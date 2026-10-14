@@ -1,0 +1,42 @@
+[
+  {
+    "name": "SESSION",
+    "value": "FAKE_SESSION_0123456789abcdef0123456789abcdef",
+    "domain": ".example.com",
+    "path": "/",
+    "expires": 1893456000,
+    "httpOnly": true,
+    "secure": true,
+    "sameSite": "Lax"
+  },
+  {
+    "name": "auth_token",
+    "value": "FAKE_TOKEN_fedcba9876543210fedcba9876543210",
+    "domain": ".example.com",
+    "path": "/",
+    "expires": 1893456000,
+    "httpOnly": true,
+    "secure": true,
+    "sameSite": "None"
+  },
+  {
+    "name": "ct0",
+    "value": "FAKE_CSRF_0000000000000000000000000000",
+    "domain": ".example.com",
+    "path": "/",
+    "expires": -1,
+    "httpOnly": false,
+    "secure": true,
+    "sameSite": "Lax"
+  },
+  {
+    "name": "prefs",
+    "value": "FAKE_PREFS_lang_en",
+    "domain": "example.com",
+    "path": "/",
+    "expires": 1924992000,
+    "httpOnly": false,
+    "secure": false,
+    "sameSite": "Lax"
+  }
+]

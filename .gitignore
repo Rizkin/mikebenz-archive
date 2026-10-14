@@ -13,4 +13,8 @@ __pycache__/
 # Partial downloads and secrets
 fixtures/media/*.part
 cookies*
+!tests/fixtures/cookies_synthetic.json
 *.log
+
+# Auth-handoff local state (cookie jars, browser profile, caches)
+archive/cache/
