@@ -1,0 +1,2444 @@
+{
+ "id": "33vwRTrSmv8",
+ "title": "Mike Benz: How NGOs and the CIA Hijacked Ukraine",
+ "formats": [
+  {
+   "format_id": "sb3",
+   "format_note": "storyboard",
+   "ext": "mhtml",
+   "protocol": "mhtml",
+   "acodec": "none",
+   "vcodec": "none",
+   "width": 48,
+   "height": 27,
+   "fps": 0.025025025025025027,
+   "rows": 10,
+   "columns": 10,
+   "audio_ext": "none",
+   "video_ext": "none",
+   "vbr": 0,
+   "abr": 0,
+   "tbr": null,
+   "resolution": "48x27",
+   "aspect_ratio": 1.78,
+   "filesize_approx": null,
+   "format": "sb3 - 48x27 (storyboard)"
+  },
+  {
+   "format_id": "sb2",
+   "format_note": "storyboard",
+   "ext": "mhtml",
+   "protocol": "mhtml",
+   "acodec": "none",
+   "vcodec": "none",
+   "width": 80,
+   "height": 45,
+   "fps": 0.10035035035035035,
+   "rows": 10,
+   "columns": 10,
+   "audio_ext": "none",
+   "video_ext": "none",
+   "vbr": 0,
+   "abr": 0,
+   "tbr": null,
+   "resolution": "80x45",
+   "aspect_ratio": 1.78,
+   "filesize_approx": null,
+   "format": "sb2 - 80x45 (storyboard)"
+  },
+  {
+   "format_id": "sb1",
+   "format_note": "storyboard",
+   "ext": "mhtml",
+   "protocol": "mhtml",
+   "acodec": "none",
+   "vcodec": "none",
+   "width": 160,
+   "height": 90,
+   "fps": 0.10035035035035035,
+   "rows": 5,
+   "columns": 5,
+   "audio_ext": "none",
+   "video_ext": "none",
+   "vbr": 0,
+   "abr": 0,
+   "tbr": null,
+   "resolution": "160x90",
+   "aspect_ratio": 1.78,
+   "filesize_approx": null,
+   "format": "sb1 - 160x90 (storyboard)"
+  },
+  {
+   "format_id": "sb0",
+   "format_note": "storyboard",
+   "ext": "mhtml",
+   "protocol": "mhtml",
+   "acodec": "none",
+   "vcodec": "none",
+   "width": 320,
+   "height": 180,
+   "fps": 0.10035035035035035,
+   "rows": 3,
+   "columns": 3,
+   "audio_ext": "none",
+   "video_ext": "none",
+   "vbr": 0,
+   "abr": 0,
+   "tbr": null,
+   "resolution": "320x180",
+   "aspect_ratio": 1.78,
+   "filesize_approx": null,
+   "format": "sb0 - 320x180 (storyboard)"
+  },
+  {
+   "asr": 44100,
+   "filesize": null,
+   "format_id": "18",
+   "format_note": "360p",
+   "source_preference": -1,
+   "fps": 30,
+   "audio_channels": 2,
+   "height": 360,
+   "quality": 6.0,
+   "has_drm": false,
+   "tbr": 246.893,
+   "filesize_approx": 123319195,
+   "width": 640,
+   "language": "en",
+   "language_preference": -1,
+   "preference": null,
+   "ext": "mp4",
+   "vcodec": "avc1.42001E",
+   "acodec": "mp4a.40.2",
+   "dynamic_range": "SDR",
+   "available_at": 1791988232,
+   "downloader_options": {
+    "http_chunk_size": 10485760
+   },
+   "protocol": "https",
+   "video_ext": "mp4",
+   "audio_ext": "none",
+   "vbr": null,
+   "abr": null,
+   "resolution": "640x360",
+   "aspect_ratio": 1.78,
+   "format": "18 - 640x360 (360p)"
+  }
+ ],
+ "thumbnails": [
+  {
+   "preference": -37,
+   "id": "0"
+  },
+  {
+   "preference": -36,
+   "id": "1"
+  },
+  {
+   "preference": -35,
+   "id": "2"
+  },
+  {
+   "preference": -34,
+   "id": "3"
+  },
+  {
+   "preference": -33,
+   "id": "4"
+  },
+  {
+   "preference": -32,
+   "id": "5"
+  },
+  {
+   "preference": -31,
+   "id": "6"
+  },
+  {
+   "preference": -30,
+   "id": "7"
+  },
+  {
+   "preference": -29,
+   "id": "8"
+  },
+  {
+   "preference": -28,
+   "id": "9"
+  },
+  {
+   "preference": -27,
+   "id": "10"
+  },
+  {
+   "preference": -26,
+   "id": "11"
+  },
+  {
+   "preference": -25,
+   "id": "12"
+  },
+  {
+   "preference": -24,
+   "id": "13"
+  },
+  {
+   "preference": -23,
+   "id": "14"
+  },
+  {
+   "preference": -22,
+   "id": "15"
+  },
+  {
+   "preference": -21,
+   "id": "16"
+  },
+  {
+   "preference": -20,
+   "id": "17"
+  },
+  {
+   "preference": -19,
+   "id": "18"
+  },
+  {
+   "preference": -18,
+   "id": "19"
+  },
+  {
+   "preference": -17,
+   "id": "20"
+  },
+  {
+   "preference": -16,
+   "id": "21"
+  },
+  {
+   "preference": -15,
+   "id": "22"
+  },
+  {
+   "preference": -14,
+   "id": "23"
+  },
+  {
+   "height": 90,
+   "width": 120,
+   "preference": -13,
+   "id": "24",
+   "resolution": "120x90"
+  },
+  {
+   "preference": -12,
+   "id": "25"
+  },
+  {
+   "height": 180,
+   "width": 320,
+   "preference": -11,
+   "id": "26",
+   "resolution": "320x180"
+  },
+  {
+   "preference": -10,
+   "id": "27"
+  },
+  {
+   "preference": -9,
+   "id": "28"
+  },
+  {
+   "preference": -8,
+   "id": "29"
+  },
+  {
+   "height": 94,
+   "width": 168,
+   "preference": -7,
+   "id": "30",
+   "resolution": "168x94"
+  },
+  {
+   "height": 110,
+   "width": 196,
+   "preference": -7,
+   "id": "31",
+   "resolution": "196x110"
+  },
+  {
+   "height": 138,
+   "width": 246,
+   "preference": -7,
+   "id": "32",
+   "resolution": "246x138"
+  },
+  {
+   "height": 188,
+   "width": 336,
+   "preference": -7,
+   "id": "33",
+   "resolution": "336x188"
+  },
+  {
+   "height": 360,
+   "width": 480,
+   "preference": -7,
+   "id": "34",
+   "resolution": "480x360"
+  },
+  {
+   "preference": -6,
+   "id": "35"
+  },
+  {
+   "height": 480,
+   "width": 640,
+   "preference": -5,
+   "id": "36",
+   "resolution": "640x480"
+  },
+  {
+   "preference": -4,
+   "id": "37"
+  },
+  {
+   "preference": -3,
+   "id": "38"
+  },
+  {
+   "preference": -2,
+   "id": "39"
+  },
+  {
+   "height": 1080,
+   "width": 1920,
+   "preference": -1,
+   "id": "40",
+   "resolution": "1920x1080"
+  },
+  {
+   "preference": 0,
+   "id": "41"
+  }
+ ],
+ "thumbnail": "https://i.ytimg.com/vi/33vwRTrSmv8/maxresdefault.jpg",
+ "description": "Mike Benz is a former Deputy Assistant Secretary at the U.S. State Department and the current Executive Director of the Foundation for Freedom Online. Benz discusses how the intelligence agencies use \"non-governmental organisations\" (NGOs) to hijack the civil society of other states, and how the US and its partners seized control over Ukraine. Benz has also given interviews to Tucker Carlson, Joe Rogan, Russel Brand and others.\n\nFollow Prof. Glenn Diesen:\nSubstack: https://glenndiesen.substack.com/\nX/Twitter: https://x.com/Glenn_DiesenPatreon: https://www.patreon.com/glenndiesen\n\nSupport the channel: \nPayPal: https://www.paypal.com/paypalme/Diesen79\nBuy me a Coffee: buymeacoffee.com/gdieseng\nGo Fund Me: https://gofund.me/09ea012f",
+ "channel_id": "UCZFCDIHTe9HGxtIuVDpBz7g",
+ "channel_url": "https://www.youtube.com/channel/UCZFCDIHTe9HGxtIuVDpBz7g",
+ "duration": 3996,
+ "view_count": 146362,
+ "average_rating": null,
+ "age_limit": 0,
+ "webpage_url": "https://www.youtube.com/watch?v=33vwRTrSmv8",
+ "categories": [
+  "People & Blogs"
+ ],
+ "tags": [],
+ "playable_in_embed": true,
+ "live_status": "not_live",
+ "media_type": "video",
+ "release_timestamp": null,
+ "_format_sort_fields": [
+  "quality",
+  "res",
+  "fps",
+  "hdr:12",
+  "source",
+  "vcodec",
+  "channels",
+  "acodec",
+  "lang",
+  "proto"
+ ],
+ "automatic_captions": {
+  "ab": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "aa": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "af": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ak": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "sq": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "am": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ar": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "hy": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "as": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ay": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "az": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "bn": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ba": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "eu": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "be": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "bho": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "bs": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "br": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "bg": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "my": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ca": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ceb": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "zh-Hans": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "zh-Hant": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "co": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "hr": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "cs": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "da": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "dv": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "nl": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "dz": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "en-orig": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "en": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "eo": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "et": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ee": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "fo": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "fj": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "fil": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "fi": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "fr": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "gaa": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "gl": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "lg": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ka": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "de": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "el": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "gn": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "gu": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ht": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ha": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "haw": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "iw": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "hi": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "hmn": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "hu": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "is": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ig": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "id": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "iu": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ga": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "it": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ja": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "jv": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "kl": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "kn": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "kk": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "kha": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "km": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "rw": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ko": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "kri": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ku": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ky": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "lo": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "la": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "lv": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ln": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "lt": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "lua": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "luo": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "lb": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "mk": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "mg": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ms": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ml": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "mt": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "gv": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "mi": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "mr": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "mn": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "mfe": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ne": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "new": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "nso": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "no": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ny": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "oc": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "or": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "om": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "os": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "pam": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ps": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "fa": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "pl": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "pt": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "pt-PT": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "pa": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "qu": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ro": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "rn": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ru": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "sm": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "sg": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "sa": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "gd": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "sr": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "crs": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "sn": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "sd": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "si": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "sk": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "sl": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "so": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "st": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "es": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "su": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "sw": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ss": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "sv": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "tg": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ta": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "tt": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "te": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "th": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "bo": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ti": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "to": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ts": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "tn": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "tum": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "tr": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "tk": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "uk": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ur": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ug": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "uz": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "ve": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "vi": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "war": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "cy": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "fy": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "wo": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "xh": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "yi": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "yo": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "zu": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ],
+  "hi-orig": [
+   "json3",
+   "srt",
+   "srv1",
+   "srv2",
+   "srv3",
+   "ttml",
+   "vtt"
+  ]
+ },
+ "subtitles": {},
+ "comment_count": 1000,
+ "chapters": [
+  {
+   "start_time": 0.0,
+   "title": "Introduction to NGO Hijacking",
+   "end_time": 64.0
+  },
+  {
+   "start_time": 64.0,
+   "title": "Origins of Political Warfare",
+   "end_time": 245.0
+  },
+  {
+   "start_time": 245.0,
+   "title": "The National Endowment",
+   "end_time": 553.0
+  },
+  {
+   "start_time": 553.0,
+   "title": "CIA Influence in US Politics",
+   "end_time": 887.0
+  },
+  {
+   "start_time": 887.0,
+   "title": "How the NED Operates",
+   "end_time": 1262.0
+  },
+  {
+   "start_time": 1262.0,
+   "title": "The Grand Ukraine Energy Play",
+   "end_time": 1504.0
+  },
+  {
+   "start_time": 1504.0,
+   "title": "Soros and Geopolitical Capture",
+   "end_time": 1804.0
+  },
+  {
+   "start_time": 1804.0,
+   "title": "Soros's Financial Strategy",
+   "end_time": 2229.0
+  },
+  {
+   "start_time": 2229.0,
+   "title": "Vassal State Control",
+   "end_time": 2552.0
+  },
+  {
+   "start_time": 2552.0,
+   "title": "NGO Role in Ukrainian Media",
+   "end_time": 2954.0
+  },
+  {
+   "start_time": 2954.0,
+   "title": "Red Lines on Zelensky",
+   "end_time": 3737.0
+  },
+  {
+   "start_time": 3737.0,
+   "title": "Russia Gate and Final Thoughts",
+   "end_time": 3996
+  }
+ ],
+ "heatmap": [
+  {
+   "start_time": 0.0,
+   "end_time": 39.96,
+   "value": 0.11356960836753939
+  },
+  {
+   "start_time": 39.96,
+   "end_time": 79.92,
+   "value": 0.12483901386635711
+  },
+  {
+   "start_time": 79.92,
+   "end_time": 119.88,
+   "value": 0.038585379735784
+  },
+  {
+   "start_time": 119.88,
+   "end_time": 159.84,
+   "value": 0.04633719769355725
+  },
+  {
+   "start_time": 159.84,
+   "end_time": 199.8,
+   "value": 0.022612234270465787
+  },
+  {
+   "start_time": 199.8,
+   "end_time": 239.76,
+   "value": 0.020390660504984153
+  },
+  {
+   "start_time": 239.76,
+   "end_time": 279.72,
+   "value": 0.3727222748018085
+  },
+  {
+   "start_time": 279.72,
+   "end_time": 319.68,
+   "value": 0.06478487705992425
+  },
+  {
+   "start_time": 319.68,
+   "end_time": 359.64,
+   "value": 0.11549330358687733
+  },
+  {
+   "start_time": 359.64,
+   "end_time": 399.6,
+   "value": 0.1565461046861036
+  },
+  {
+   "start_time": 399.6,
+   "end_time": 439.56,
+   "value": 0.6633074607482986
+  },
+  {
+   "start_time": 439.56,
+   "end_time": 479.52,
+   "value": 0.12317785335244126
+  },
+  {
+   "start_time": 479.52,
+   "end_time": 519.48,
+   "value": 0.04883498412139657
+  },
+  {
+   "start_time": 519.48,
+   "end_time": 559.44,
+   "value": 0.058327595658364796
+  },
+  {
+   "start_time": 559.44,
+   "end_time": 599.4,
+   "value": 0.06300819252173023
+  },
+  {
+   "start_time": 599.4,
+   "end_time": 639.36,
+   "value": 0.4047700561729071
+  },
+  {
+   "start_time": 639.36,
+   "end_time": 679.32,
+   "value": 0.01710866209419861
+  },
+  {
+   "start_time": 679.32,
+   "end_time": 719.28,
+   "value": 0.02917365963613297
+  },
+  {
+   "start_time": 719.28,
+   "end_time": 759.24,
+   "value": 0.24308817957253484
+  },
+  {
+   "start_time": 759.24,
+   "end_time": 799.2,
+   "value": 0.04859597550190374
+  },
+  {
+   "start_time": 799.2,
+   "end_time": 839.16,
+   "value": 0.5136881196576123
+  },
+  {
+   "start_time": 839.16,
+   "end_time": 879.12,
+   "value": 0.04504660038894091
+  },
+  {
+   "start_time": 879.12,
+   "end_time": 919.08,
+   "value": 0.102597096601966
+  },
+  {
+   "start_time": 919.08,
+   "end_time": 959.04,
+   "value": 0.03803771434008221
+  },
+  {
+   "start_time": 959.04,
+   "end_time": 999.0,
+   "value": 0.038619684051778506
+  },
+  {
+   "start_time": 999.0,
+   "end_time": 1038.96,
+   "value": 0.037688023693066425
+  },
+  {
+   "start_time": 1038.96,
+   "end_time": 1078.92,
+   "value": 0.03302285556512435
+  },
+  {
+   "start_time": 1078.92,
+   "end_time": 1118.88,
+   "value": 0.029367777200963136
+  },
+  {
+   "start_time": 1118.88,
+   "end_time": 1158.84,
+   "value": 0.1045673242307989
+  },
+  {
+   "start_time": 1158.84,
+   "end_time": 1198.8,
+   "value": 1.0
+  },
+  {
+   "start_time": 1198.8,
+   "end_time": 1238.76,
+   "value": 0.07894465370654714
+  },
+  {
+   "start_time": 1238.76,
+   "end_time": 1278.72,
+   "value": 0.06071664232856603
+  },
+  {
+   "start_time": 1278.72,
+   "end_time": 1318.68,
+   "value": 0.07043138388616854
+  },
+  {
+   "start_time": 1318.68,
+   "end_time": 1358.64,
+   "value": 0.07557273640686692
+  },
+  {
+   "start_time": 1358.64,
+   "end_time": 1398.6,
+   "value": 0.0557917571543306
+  },
+  {
+   "start_time": 1398.6,
+   "end_time": 1438.56,
+   "value": 0.2281445192139322
+  },
+  {
+   "start_time": 1438.56,
+   "end_time": 1478.52,
+   "value": 0.4213525546197067
+  },
+  {
+   "start_time": 1478.52,
+   "end_time": 1518.48,
+   "value": 0.07737765224817603
+  },
+  {
+   "start_time": 1518.48,
+   "end_time": 1558.44,
+   "value": 0.09991520487377338
+  },
+  {
+   "start_time": 1558.44,
+   "end_time": 1598.4,
+   "value": 0.5477466154100732
+  },
+  {
+   "start_time": 1598.4,
+   "end_time": 1638.36,
+   "value": 0.2249645583618863
+  },
+  {
+   "start_time": 1638.36,
+   "end_time": 1678.32,
+   "value": 0.1575312458564339
+  },
+  {
+   "start_time": 1678.32,
+   "end_time": 1718.28,
+   "value": 0.09062830980911672
+  },
+  {
+   "start_time": 1718.28,
+   "end_time": 1758.24,
+   "value": 0.10976669864481811
+  },
+  {
+   "start_time": 1758.24,
+   "end_time": 1798.2,
+   "value": 0.30958668578917997
+  },
+  {
+   "start_time": 1798.2,
+   "end_time": 1838.16,
+   "value": 0.6834812435681117
+  },
+  {
+   "start_time": 1838.16,
+   "end_time": 1878.12,
+   "value": 0.058896899581938715
+  },
+  {
+   "start_time": 1878.12,
+   "end_time": 1918.08,
+   "value": 0.06386448733772711
+  },
+  {
+   "start_time": 1918.08,
+   "end_time": 1958.04,
+   "value": 0.05730661824086319
+  },
+  {
+   "start_time": 1958.04,
+   "end_time": 1998.0,
+   "value": 0.02955177307766095
+  },
+  {
+   "start_time": 1998.0,
+   "end_time": 2037.96,
+   "value": 0.014272893350480384
+  },
+  {
+   "start_time": 2037.96,
+   "end_time": 2077.92,
+   "value": 0.021996644140621763
+  },
+  {
+   "start_time": 2077.92,
+   "end_time": 2117.88,
+   "value": 0.5278489631848762
+  },
+  {
+   "start_time": 2117.88,
+   "end_time": 2157.84,
+   "value": 0.06334685873545592
+  },
+  {
+   "start_time": 2157.84,
+   "end_time": 2197.8,
+   "value": 0.03653157979007455
+  },
+  {
+   "start_time": 2197.8,
+   "end_time": 2237.76,
+   "value": 0.03369214535389758
+  },
+  {
+   "start_time": 2237.76,
+   "end_time": 2277.72,
+   "value": 0.05018447870857764
+  },
+  {
+   "start_time": 2277.72,
+   "end_time": 2317.68,
+   "value": 0.06682986840136718
+  },
+  {
+   "start_time": 2317.68,
+   "end_time": 2357.64,
+   "value": 0.11341050637246439
+  },
+  {
+   "start_time": 2357.64,
+   "end_time": 2397.6,
+   "value": 0.6177013224970358
+  },
+  {
+   "start_time": 2397.6,
+   "end_time": 2437.56,
+   "value": 0.08709359746598887
+  },
+  {
+   "start_time": 2437.56,
+   "end_time": 2477.52,
+   "value": 0.17822457219248924
+  },
+  {
+   "start_time": 2477.52,
+   "end_time": 2517.48,
+   "value": 0.3002264768753484
+  },
+  {
+   "start_time": 2517.48,
+   "end_time": 2557.44,
+   "value": 0.09589106787557557
+  },
+  {
+   "start_time": 2557.44,
+   "end_time": 2597.4,
+   "value": 0.44260481698797877
+  },
+  {
+   "start_time": 2597.4,
+   "end_time": 2637.36,
+   "value": 0.11940686798120768
+  },
+  {
+   "start_time": 2637.36,
+   "end_time": 2677.32,
+   "value": 0.15456739672397066
+  },
+  {
+   "start_time": 2677.32,
+   "end_time": 2717.28,
+   "value": 0.17139773975044348
+  },
+  {
+   "start_time": 2717.28,
+   "end_time": 2757.24,
+   "value": 0.46930522845101486
+  },
+  {
+   "start_time": 2757.24,
+   "end_time": 2797.2,
+   "value": 0.08875224123582857
+  },
+  {
+   "start_time": 2797.2,
+   "end_time": 2837.16,
+   "value": 0.05591671896889433
+  },
+  {
+   "start_time": 2837.16,
+   "end_time": 2877.12,
+   "value": 0.048571874941783194
+  },
+  {
+   "start_time": 2877.12,
+   "end_time": 2917.08,
+   "value": 0.061599527092845725
+  },
+  {
+   "start_time": 2917.08,
+   "end_time": 2957.04,
+   "value": 0.6695771079366154
+  },
+  {
+   "start_time": 2957.04,
+   "end_time": 2997.0,
+   "value": 0.16801332079812412
+  },
+  {
+   "start_time": 2997.0,
+   "end_time": 3036.96,
+   "value": 0.27884071764738483
+  },
+  {
+   "start_time": 3036.96,
+   "end_time": 3076.92,
+   "value": 0.28199452624576987
+  },
+  {
+   "start_time": 3076.92,
+   "end_time": 3116.88,
+   "value": 0.474593837856082
+  },
+  {
+   "start_time": 3116.88,
+   "end_time": 3156.84,
+   "value": 0.20940615590676961
+  },
+  {
+   "start_time": 3156.84,
+   "end_time": 3196.8,
+   "value": 0.14957231627474168
+  },
+  {
+   "start_time": 3196.8,
+   "end_time": 3236.76,
+   "value": 0.16275638954131982
+  },
+  {
+   "start_time": 3236.76,
+   "end_time": 3276.72,
+   "value": 0.3577293737982376
+  },
+  {
+   "start_time": 3276.72,
+   "end_time": 3316.68,
+   "value": 0.4899850956774455
+  },
+  {
+   "start_time": 3316.68,
+   "end_time": 3356.64,
+   "value": 0.1208641995808691
+  },
+  {
+   "start_time": 3356.64,
+   "end_time": 3396.6,
+   "value": 0.09203599042510187
+  },
+  {
+   "start_time": 3396.6,
+   "end_time": 3436.56,
+   "value": 0.1333355692233604
+  },
+  {
+   "start_time": 3436.56,
+   "end_time": 3476.52,
+   "value": 0.10224300165281695
+  },
+  {
+   "start_time": 3476.52,
+   "end_time": 3516.48,
+   "value": 0.563261029555685
+  },
+  {
+   "start_time": 3516.48,
+   "end_time": 3556.44,
+   "value": 0.039477866425832495
+  },
+  {
+   "start_time": 3556.44,
+   "end_time": 3596.4,
+   "value": 0.10288441576535541
+  },
+  {
+   "start_time": 3596.4,
+   "end_time": 3636.36,
+   "value": 0.0686204223878939
+  },
+  {
+   "start_time": 3636.36,
+   "end_time": 3676.32,
+   "value": 0.3412913692885058
+  },
+  {
+   "start_time": 3676.32,
+   "end_time": 3716.28,
+   "value": 0.08451481017717687
+  },
+  {
+   "start_time": 3716.28,
+   "end_time": 3756.24,
+   "value": 0.31900237249634233
+  },
+  {
+   "start_time": 3756.24,
+   "end_time": 3796.2,
+   "value": 0.164353756064088
+  },
+  {
+   "start_time": 3796.2,
+   "end_time": 3836.16,
+   "value": 0.36902763978618947
+  },
+  {
+   "start_time": 3836.16,
+   "end_time": 3876.12,
+   "value": 0.06257659826858403
+  },
+  {
+   "start_time": 3876.12,
+   "end_time": 3916.08,
+   "value": 0.021087278851714724
+  },
+  {
+   "start_time": 3916.08,
+   "end_time": 3956.04,
+   "value": 0.0
+  },
+  {
+   "start_time": 3956.04,
+   "end_time": 3996.0,
+   "value": 0.3130542120078401
+  }
+ ],
+ "like_count": 7018,
+ "channel": "Glenn Diesen",
+ "channel_follower_count": 609000,
+ "channel_is_verified": true,
+ "uploader": "Glenn Diesen",
+ "uploader_id": "@GDiesen1",
+ "uploader_url": "https://www.youtube.com/@GDiesen1",
+ "upload_date": "20250910",
+ "timestamp": 1757502010,
+ "availability": "public",
+ "original_url": "https://www.youtube.com/watch?v=33vwRTrSmv8",
+ "webpage_url_basename": "watch",
+ "webpage_url_domain": "youtube.com",
+ "extractor": "youtube",
+ "extractor_key": "Youtube",
+ "playlist": null,
+ "playlist_index": null,
+ "display_id": "33vwRTrSmv8",
+ "fulltitle": "Mike Benz: How NGOs and the CIA Hijacked Ukraine",
+ "duration_string": "1:06:36",
+ "release_year": null,
+ "is_live": false,
+ "was_live": false,
+ "requested_subtitles": null,
+ "_has_drm": null,
+ "epoch": 1791988226,
+ "requested_downloads": [
+  {
+   "asr": 44100,
+   "format_id": "18",
+   "format_note": "360p",
+   "source_preference": -1,
+   "fps": 30,
+   "audio_channels": 2,
+   "height": 360,
+   "quality": 6.0,
+   "has_drm": false,
+   "tbr": 246.893,
+   "filesize_approx": 123319195,
+   "width": 640,
+   "language": "en",
+   "language_preference": -1,
+   "ext": "mp4",
+   "vcodec": "avc1.42001E",
+   "acodec": "mp4a.40.2",
+   "dynamic_range": "SDR",
+   "available_at": 1791988232,
+   "downloader_options": {
+    "http_chunk_size": 10485760
+   },
+   "protocol": "https",
+   "video_ext": "mp4",
+   "audio_ext": "none",
+   "resolution": "640x360",
+   "aspect_ratio": 1.78,
+   "format": "18 - 640x360 (360p)",
+   "_filename": "Mike Benz： How NGOs and the CIA Hijacked Ukraine [33vwRTrSmv8].mp4",
+   "filename": "Mike Benz： How NGOs and the CIA Hijacked Ukraine [33vwRTrSmv8].mp4",
+   "__write_download_archive": false
+  }
+ ],
+ "asr": 44100,
+ "filesize": null,
+ "format_id": "18",
+ "format_note": "360p",
+ "source_preference": -1,
+ "fps": 30,
+ "audio_channels": 2,
+ "height": 360,
+ "quality": 6.0,
+ "has_drm": false,
+ "tbr": 246.893,
+ "filesize_approx": 123319195,
+ "width": 640,
+ "language": "en",
+ "language_preference": -1,
+ "preference": null,
+ "ext": "mp4",
+ "vcodec": "avc1.42001E",
+ "acodec": "mp4a.40.2",
+ "dynamic_range": "SDR",
+ "available_at": 1791988232,
+ "downloader_options": {
+  "http_chunk_size": 10485760
+ },
+ "protocol": "https",
+ "video_ext": "mp4",
+ "audio_ext": "none",
+ "vbr": null,
+ "abr": null,
+ "resolution": "640x360",
+ "aspect_ratio": 1.78,
+ "format": "18 - 640x360 (360p)",
+ "_type": "video",
+ "_version": {
+  "version": "2025.09.26",
+  "current_git_head": null,
+  "release_git_head": "12b57d2858845c0c7fb33bf9aa8ed7be6905535d",
+  "repository": "yt-dlp/yt-dlp"
+ }
+}

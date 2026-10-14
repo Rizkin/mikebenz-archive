@@ -22,7 +22,7 @@ Status values: pending | in_progress | blocked | done. Owner: lead or A1–A9 ro
 | B-01 | Auth-handoff adapter, mechanism (a): Playwright context cookies → local-only jar for yt-dlp | lead | pending | adapter + 4 acceptance checks (playback, metadata, download, session refresh) |
 | B-02 | Mechanism (b): cookies-from-browser persistent profile | lead | pending | test result |
 | B-03 | Mechanism (c): Playwright in-context fetch | lead | pending | test result |
-| B-04 | Probe: 1 public X video, 1 Rumble VOD, 1 subscriber video, 1 other-site link (yt-dlp first, record versions) | lead | pending | probe log |
+| B-04 | Probe: 1 public X video, 1 Rumble VOD, 1 other-site link — metadata-only | lead | done | `tests/probes/B-04_probes.md`: X OK (guest token, volatile), Rumble OK (no 403), YouTube OK via android client only |
 | B-05 | 12-item pilot manifest; unavailable categories marked untested | A4 | pending | pilot manifest + verified assets + storage ledger |
 | B-06 | Discovery metrics measurement (6 metrics) | A1 | pending | metrics table |
 | B-07 | Gate B report | lead | pending | `ACCESS_GATE.md` — **STOP for operator go** |

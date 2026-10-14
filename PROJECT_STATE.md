@@ -47,6 +47,9 @@ Plan: execution plan as amended by `Mike_Benz_Archive_Execution_Plan_Analysis_v2
 
 ## Phase B — in progress
 
-- Prompt acceptance tests (PAT-1..7) running before any live account access, per prompts §4.
-- Pinned env + yt-dlp/playwright install running.
+- ~~Prompt acceptance tests (PAT-1..7)~~ — **all pass 2/2** (2026-10-14, see §4.4 iteration log).
+- ~~Pinned env~~ — yt-dlp 2025.09.26, Playwright 1.55.0, Chromium 140.
+- ~~B-04 metadata-only probes~~ — done: X public video reachable anonymously (guest token — treat as volatile); Rumble VOD fully cooperative; YouTube only via android player client (bot-challenge class on default clients). Captions discoverable metadata-only on all three.
+- Auth-handoff adapter: building (fixtures only).
+- **Open confirmation:** probes found a Rumble channel `MikeBenzCyber` — operator to confirm this is the intended Rumble seed (plan's "exact supplied user page").
 - Next operator action: sign into the dedicated browser profile and resolve all challenges (will be requested explicitly when the adapter is ready).
