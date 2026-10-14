@@ -39,8 +39,14 @@ Plan: execution plan as amended by `Mike_Benz_Archive_Execution_Plan_Analysis_v2
 
 - Manifest schema: v1 (see `db/migrations/`).
 
-## Operator inputs pending
+## Operator inputs received (2026-10-14)
 
-- [ ] Archive destination path
-- [ ] Confirmed free space at destination
-- [ ] One known subscriber post URL (Phase B seed)
+- [x] Archive destination: `D:/MikeBenz/archive` (skeleton created: media/, partials/, cache/, models/, exports/)
+- [x] Free space at destination: 469 GB on D: (confirmed by operator)
+- [x] Subscriber post URL (Phase B acceptance seed): `https://x.com/MikeBenzCyber/status/2110035646404554850`
+
+## Phase B — in progress
+
+- Prompt acceptance tests (PAT-1..7) running before any live account access, per prompts §4.
+- Pinned env + yt-dlp/playwright install running.
+- Next operator action: sign into the dedicated browser profile and resolve all challenges (will be requested explicitly when the adapter is ready).

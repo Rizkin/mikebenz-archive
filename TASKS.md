@@ -8,11 +8,12 @@ Status values: pending | in_progress | blocked | done. Owner: lead or A1–A9 ro
 |---|---|---|---|---|
 | A-01 | Environment detection + sanitized capability report | lead | done | `CAPABILITY_REPORT.md` |
 | A-02 | State files | lead | done | `PROJECT_STATE.md`, `DECISIONS.md`, `TASKS.md` |
-| A-03 | Store prompts as versioned files | lead | in_progress | `prompts/coordinator.md`, `prompts/header.md`, `prompts/roles.md` |
-| A-04 | SQLite manifest + single-writer lock + migrations | lead | pending | `db/manifest.sql`, `db/migrations/0001_init.sql`, writer-lock helper |
-| A-05 | Redacted fixture kit | lead | pending | `fixtures/` per prompts §4.1 |
-| A-06 | uv pinned env + lockfile | lead | pending | `pyproject.toml`, lockfile |
-| A-07 | Operator inputs (destination, free space, subscriber URL) | operator | **blocked on operator** | recorded in PROJECT_STATE.md |
+| A-03 | Store prompts as versioned files | lead | done | `prompts/coordinator.md`, `prompts/header.md`, `prompts/roles.md` |
+| A-04 | SQLite manifest + single-writer lock + migrations | lead | done | `db/manifest.sql`, `db/migrations/0001_init.sql`, `src/archive/db.py` (OS sidecar lock; init + re-run idempotent, contention rejected) |
+| A-05 | Redacted fixture kit | lead | done | `fixtures/` complete per §4.1, incl. 2 ffprobe-verified clips |
+| A-06 | uv pinned env + lockfile | lead | done | `pyproject.toml` (py==3.13.*, phase_b group pins yt-dlp/playwright — verify versions at install, chosen offline) |
+| A-07 | Operator inputs (destination, free space, subscriber URL) | operator | done | recorded in PROJECT_STATE.md, DECISIONS.md D-008/D-010 |
+| A-08 | Prompt acceptance tests PAT-1..7, two runs each | lead | in_progress | `tests/pat/PAT-*.md` results + iteration log entry |
 
 ## Phase B — access probes (after operator inputs)
 
