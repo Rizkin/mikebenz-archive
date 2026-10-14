@@ -1,0 +1,16 @@
+{
+  "elapsed_seconds": 0.001,
+  "listing_records_seen": 30,
+  "in_scope_posts": 29,
+  "excluded_non_author": 1,
+  "in_scope_videos": 8,
+  "subscriber_only_videos": 1,
+  "detail_page_visits": 0,
+  "duplicates": 0,
+  "challenges": 0,
+  "posts_per_hour": 93389389.7,
+  "videos_per_hour": 25762590.3,
+  "detail_visits_per_useful_video": 0.0,
+  "window_start": "2026-09-01T10:00:00Z",
+  "window_end": "2026-09-29T10:00:00Z"
+}

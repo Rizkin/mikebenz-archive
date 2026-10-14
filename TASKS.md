@@ -13,7 +13,7 @@ Status values: pending | in_progress | blocked | done. Owner: lead or A1–A9 ro
 | A-05 | Redacted fixture kit | lead | done | `fixtures/` complete per §4.1, incl. 2 ffprobe-verified clips |
 | A-06 | uv pinned env + lockfile | lead | done | `pyproject.toml` (py==3.13.*, phase_b group pins yt-dlp/playwright — verify versions at install, chosen offline) |
 | A-07 | Operator inputs (destination, free space, subscriber URL) | operator | done | recorded in PROJECT_STATE.md, DECISIONS.md D-008/D-010 |
-| A-08 | Prompt acceptance tests PAT-1..7, two runs each | lead | in_progress | `tests/pat/PAT-*.md` results + iteration log entry |
+| A-08 | Prompt acceptance tests PAT-1..7, two runs each | lead | done | `tests/pat/PAT-*.md` all pass 2/2; iteration log updated (§4.4) |
 
 ## Phase B — access probes (after operator inputs)
 
