@@ -1,0 +1,15 @@
+# Python / uv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Local databases (test manifests, WAL sidecars, writer locks)
+*.sqlite3
+*.sqlite3-*
+*.writer.lock
+
+# Partial downloads and secrets
+fixtures/media/*.part
+cookies*
+*.log

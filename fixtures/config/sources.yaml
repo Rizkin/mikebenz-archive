@@ -1,0 +1,11 @@
+# Synthetic seed configuration (fixture). URLs are redacted placeholders;
+# no real accounts or URLs appear here.
+seeds:
+  - kind: x_profile
+    url: "https://example.com/redacted/x-profile-seed"
+    label: "REDACTED X profile seed"
+    redacted: true
+  - kind: rumble_user
+    url: "https://example.com/redacted/rumble-user-seed"
+    label: "REDACTED Rumble user seed"
+    redacted: true

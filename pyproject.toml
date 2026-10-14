@@ -1,0 +1,17 @@
+[project]
+name = "mikebenz-archive"
+version = "0.1.0"
+description = "Manifest-first archive of an author's X posts and linked videos"
+readme = "PROJECT_STATE.md"
+requires-python = "==3.13.*"
+# Phase A runs on stdlib only. Phase B tooling is pinned but NOT installed.
+dependencies = []
+
+[project.optional-dependencies]
+phase_b = [
+    "yt-dlp==2025.9.26",
+    "playwright==1.55.0",
+]
+
+[dependency-groups]
+dev = []

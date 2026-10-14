@@ -1,0 +1,7 @@
+{"media_id": "xm_fix_0002a", "transcript_origin": "asr", "seq": 0, "start_sec": 0.0, "end_sec": 2.4, "speaker": "SPEAKER_00", "text": "Welcome to this synthetic interview segment."}
+{"media_id": "xm_fix_0002a", "transcript_origin": "asr", "seq": 1, "start_sec": 2.4, "end_sec": 6.1, "speaker": "SPEAKER_01", "text": "Today we are joined by Mike Bends to discuss synthetic archives."}
+{"media_id": "xm_fix_0002a", "transcript_origin": "asr", "seq": 2, "start_sec": 6.1, "end_sec": 9.8, "speaker": "SPEAKER_00", "text": "Thank you, it is a pleasure to be here."}
+{"media_id": "xm_fix_0002a", "transcript_origin": "asr", "seq": 3, "start_sec": 9.8, "end_sec": 13.2, "speaker": "UNKNOWN", "text": "This segment has an unidentified speaker for testing."}
+{"media_id": "xm_fix_0002a", "transcript_origin": "asr", "seq": 4, "start_sec": 13.2, "end_sec": 17.5, "speaker": "SPEAKER_01", "text": "Note: 'Mike Bends' above is a deliberate ASR error for Mike Benz, used by later A6/A7 correction-overlay tests."}
+{"media_id": "xm_fix_0014a", "transcript_origin": "caption", "seq": 0, "start_sec": 0.0, "end_sec": 3.0, "speaker": "UNKNOWN", "text": "Synthetic caption line one from the platform."}
+{"media_id": "xm_fix_0014a", "transcript_origin": "caption", "seq": 1, "start_sec": 3.0, "end_sec": 6.5, "speaker": "UNKNOWN", "text": "Synthetic caption line two with timing boundaries."}

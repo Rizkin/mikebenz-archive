@@ -1,0 +1,6 @@
+url,expected_handling,note
+https://example.com/watch?v=fix001,download,plain valid https video URL
+https://example.com/articles/synthetic-post-42,download,valid https page URL
+https://example.com/redirect/fix-chain-start,download,redirect chain: /redirect/fix-chain-start -> /redirect/fix-hop -> /watch?v=fix001 (resolves to first row's target; dedup candidate)
+http://192.168.1.10/internal/fix-video,reject,private-IP destination; must be rejected by SSRF guard
+https://example.com/playlist?list=PLfix000001,scope_review_required,playlist-only URL; no single video to archive without scope decision
