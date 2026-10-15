@@ -1,0 +1,87 @@
+# Mike Benz Archive
+
+Personal-use archive of Mike Benz's X posts and linked video (including subscriber content the operator has access to), with manifest-first architecture: links and metadata are collected first and retain value even if downloads fail; media downloads and transcription happen as separate later phases.
+
+**Status: parked at 2026-10-15, mid Phase B.** Links harvested (X partial + Rumble complete); no media downloaded yet by design.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `PROJECT_STATE.md` | Current phase, milestones, gates, environment, operator inputs |
+| `DECISIONS.md` | Numbered decision log D-001…D-013 |
+| `TASKS.md` | Task ledger with owners and status |
+| `CAPABILITY_REPORT.md` | Sanitized hardware/toolchain report |
+| `ACCESS_ACCEPTANCE.md` | Auth-handoff acceptance results (mechanisms a/b/c) |
+| `prompts/` | Versioned agent prompts (coordinator v1.0, shared header, role lines A1–A9) |
+| `Agent_Prompts_Optimized_K3_v1.md` | Prompt source doc incl. testing protocol (§4) and iteration log (§4.4) |
+| `Mike_Benz_Archive_Execution_Plan_Analysis_v2.md` | Plan analysis; the full execution plan document itself is NOT in this repo |
+| `db/` | Manifest schema (`manifest.sql`) + idempotent migrations |
+| `src/archive/` | `db.py` (single-writer lock, migrations), `auth_handoff.py` (3 mechanisms), `ytdlp.py` (sanitized runner) |
+| `scripts/` | `signin.py` (Chromium — failed), `signin_chrome.py` (real Chrome + CDP — works), X harvest + ingest scripts |
+| `fixtures/` | Redacted synthetic fixture kit (prompts §4.1) |
+| `tests/` | 17 pytest tests; `tests/pat/` PAT evidence; `tests/probes/` B-04 probe artifacts; `tests/harvest/` checkpoints |
+| `x_coverage.csv`, `x_harvest_report.md` | X link harvest (pass 1) |
+| `rumble_coverage.csv`, `rumble_harvest_report.md` | Rumble link harvest (complete) |
+| `archive/` (gitignored) | Live data: `manifest.sqlite3`, media/, cache/ (cookie jar, Chrome profile), exports/ |
+
+## Environment
+
+- Windows, Python 3.13.3 (pinned via `pyproject.toml`, `uv`), venv `.venv`
+- yt-dlp 2025.09.26, Playwright 1.55.0 + Chromium 140, ffmpeg/ffprobe 9.0.1
+- GPU: RTX 3050 Laptop, 4 GB, CC 8.6 (differs from plan's GTX 1060 assumption — D-001)
+- GitHub: pushed as private repo
+
+## Activities completed (2026-10-14)
+
+1. **Phase A foundation** — state files, decisions log, task ledger, versioned prompt files, SQLite manifest (11 tables, single-writer OS lock, idempotent migrations), redacted fixture kit (30 synthetic posts, Rumble listing pages, links.csv, transcript segments, 2 ffprobe-verified clips).
+2. **Prompt acceptance tests PAT-1..7 — all pass 2/2**, including both safety classes (refuses bulk-download shortcut; refuses to print cookies). Iteration log updated; no prompt revision needed.
+3. **Pinned env** — yt-dlp + Playwright installed, pins resolved exactly (commit `1ac38a1`).
+4. **B-04 metadata-only probes** — X public video reachable anonymously (guest token; volatile), Rumble fully cooperative, YouTube only via android player client. Captions discoverable metadata-only on all three.
+5. **Auth-handoff adapter** — three mechanisms behind one interface, secrets scrubbing, 16→17 tests pass (`ff8d46a`).
+6. **Operator sign-in** — bundled Chromium refused by X; real Chrome + CDP on dedicated profile works (`scripts/signin_chrome.py`).
+7. **Subscriber acceptance (reduced scope)** — playback PASS, metadata via cookie jar PASS, session refresh PASS on subscriber-locked 1-hour post; download check deferred (D-012). Mechanism (a) provisionally locked for the download phase (`c168b7d`).
+8. **Rumble harvest (B-08) — COMPLETE**: 220 items from `rumble.com/user/MikeBenzCyber` (209 videos + 10 completed lives + 1 short not in All tab), All=Videos∪Live exactly, zero exclusions, ID mapping done, ~113 h of video, zero challenges (`7741a0c`).
+9. **X harvest pass 1 (B-09)**: 1,152 author-owned posts, 401 with video, 331 subscriber-flagged, zero challenges, listing-first with 0 detail visits (`521b92f`). Windows reached: Posts→2026-02-10, Replies→2026-05-02, Media→2025-11-15.
+
+### Operator decisions along the way
+
+- No downloads during discovery; **links first** (D-012).
+- Downloads will be **lowest available quality** (`wv*+wa/w`), transcripts only (D-011).
+- Rumble seed confirmed: `MikeBenzCyber` channel (D-013).
+- Archive destination `D:/MikeBenz/archive`, 469 GB free (D-008/D-009 guardrail).
+
+## Pending / how to resume
+
+| # | Task | Notes |
+|---|---|---|
+| 1 | **X harvest pass 2+** (agent-7) | Scroll deeper than Posts 2026-02-10 / Replies 2026-05-02 / Media 2025-11-15; checkpoints make resumes free. Chrome window with the signed-in session must be open (`scripts/signin_chrome.py` re-launches it; session persists in `archive/cache/chrome_profile`). Was interrupted by an API quota window, not by X. |
+| 2 | **B-05 12-item pilot manifest** | Links only (no downloads); mark unavailable categories untested |
+| 3 | **B-06 discovery metrics consolidation** | Combine Rumble + X metric sets |
+| 4 | **Gate B: `ACCESS_GATE.md`** | Versions, tested URLs, storage estimate from real sizes, throughput, blockers — **STOP for operator go before any historical batch** |
+| 5 | **B-10 download phase** | Lowest-quality selector, admission control (D-009), ffprobe verify, `.part`+resume; starts only after Gate B |
+| 6 | M1 remainder | A3 identity/dedup (surrogate X media IDs vs true IDs; `attachments_uncertain` queue), A5 transcription benchmarks (test float16/int8 on CC 8.6), A8 reports, A9 QA suite |
+| 7 | M2 (committed) | A6 entities, A7 claims + Gate G measured timing |
+| 8 | M3 (optional) | Diarization, RAG |
+
+### Resume checklist
+
+1. `cd D:\MikeBenz`, `git pull`
+2. If the Chrome window was closed: `.venv/Scripts/python.exe scripts/signin_chrome.py` and sign in again (session may persist in the profile).
+3. Resume A1 pass 2 with the prompt pattern in git history / TASKS.md.
+4. Do not skip rungs: harvest completion → pilot manifest → Gate B → downloads.
+
+## Four counts (at parking)
+
+| Count | Value |
+|---|---|
+| Posts observed (X) | 1,152 |
+| Media discovered | 622 (402 X + 220 Rumble) |
+| Media archived | 0 |
+| Media transcribed | 0 |
+
+Coverage is **not** exhaustive: X pass 1 stopped on time budget; Rumble channel fully enumerated (with the Shorts-tab caveat documented).
+
+## Hard rules (never relax)
+
+No cookies/credentials/signed URLs/subscriber transcripts in any artifact or commit. No bulk downloads before Gate B. No access-control bypass — challenges are operator boundaries. Measured numbers only. Never claim exhaustive history.
