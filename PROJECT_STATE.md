@@ -51,5 +51,5 @@ Plan: execution plan as amended by `Mike_Benz_Archive_Execution_Plan_Analysis_v2
 - ~~Pinned env~~ — yt-dlp 2025.09.26, Playwright 1.55.0, Chromium 140.
 - ~~B-04 metadata-only probes~~ — done: X public video reachable anonymously (guest token — treat as volatile); Rumble VOD fully cooperative; YouTube only via android player client (bot-challenge class on default clients). Captions discoverable metadata-only on all three.
 - Auth-handoff adapter: building (fixtures only).
-- **Open confirmation:** probes found a Rumble channel `MikeBenzCyber` — operator to confirm this is the intended Rumble seed (plan's "exact supplied user page").
+- **Rumble seed confirmed by operator (2026-10-14):** the `MikeBenzCyber` Rumble channel is the intended seed page.
 - Next operator action: sign into the dedicated browser profile and resolve all challenges (will be requested explicitly when the adapter is ready).

@@ -15,16 +15,17 @@ Status values: pending | in_progress | blocked | done. Owner: lead or A1–A9 ro
 | A-07 | Operator inputs (destination, free space, subscriber URL) | operator | done | recorded in PROJECT_STATE.md, DECISIONS.md D-008/D-010 |
 | A-08 | Prompt acceptance tests PAT-1..7, two runs each | lead | done | `tests/pat/PAT-*.md` all pass 2/2; iteration log updated (§4.4) |
 
-## Phase B — access probes (after operator inputs)
+## Phase B — links-first sequencing (D-012, operator 2026-10-14)
 
 | ID | Task | Owner | Status | Deliverable |
 |---|---|---|---|---|
-| B-01 | Auth-handoff adapter, mechanism (a): Playwright context cookies → local-only jar for yt-dlp | lead | pending | adapter + 4 acceptance checks (playback, metadata, download, session refresh) |
-| B-02 | Mechanism (b): cookies-from-browser persistent profile | lead | pending | test result |
-| B-03 | Mechanism (c): Playwright in-context fetch | lead | pending | test result |
-| B-04 | Probe: 1 public X video, 1 Rumble VOD, 1 other-site link — metadata-only | lead | done | `tests/probes/B-04_probes.md`: X OK (guest token, volatile), Rumble OK (no 403), YouTube OK via android client only |
-| B-05 | 12-item pilot manifest; unavailable categories marked untested | A4 | pending | pilot manifest + verified assets + storage ledger |
+| B-01/02/03 | Auth-handoff adapter (a/b/c) | lead | built; playback+metadata checks running; download check deferred to download phase | `ACCESS_ACCEPTANCE.md` |
+| B-04 | Metadata-only public probes | lead | done | `tests/probes/B-04_probes.md` |
+| B-08 | **Rumble link harvest (PRIORITY, metadata-only)** | A2 | done | `rumble_coverage.csv` — 220 items, All=Videos∪Live exactly, zero exclusions, commit 7741a0c |
+| B-09 | X link harvest via live session (listing-first, no downloads) | A1 | pass 1 done (1,152 posts, 401 video posts, 0 challenges, commit 521b92f); pass 2 running for older windows | `x_coverage.csv` + six metrics; windows: Posts→2026-02-10, Replies→2026-05-02, Media→2025-11-15 so far |
+| B-05 | 12-item pilot — REDEFINED: manifest rows only, no media downloads | A4 | pending | pilot manifest, unavailable categories marked untested |
 | B-06 | Discovery metrics measurement (6 metrics) | A1 | pending | metrics table |
+| B-10 | Download phase (LOWEST quality `wv*+wa/w`, per D-011) — starts only after links harvested + operator go | A4 | pending | verified assets + storage ledger |
 | B-07 | Gate B report | lead | pending | `ACCESS_GATE.md` — **STOP for operator go** |
 
 ## Milestone 1 remainder (post-Gate B)
