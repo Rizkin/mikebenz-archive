@@ -374,6 +374,10 @@ def main() -> int:
                     continue
                 blocks = 0
             action = decide(it, a.min_duration)
+            if action == "probe":                       # probed OK but no duration (GIF / odd media): never ASR it
+                record_failure(it, "no_duration")
+                done["no_duration"] += 1
+                continue
             tag = f"[{n}/{len(items)}] {it.platform}{'*' if it.subscriber else ''} {it.pid} ({(it.duration or 0)/60:.0f} min)"
             if it.duration == 0.0:
                 done["no_video"] += 1
