@@ -201,6 +201,10 @@ def do_probe(it: Item, jar):
     p, err = ytdlp(["-J", "--skip-download"], it, jar, 180)
     if err:
         print("   ", scrub(p.stderr)[-160:], file=sys.stderr)
+        if "No video could be found" in p.stderr:        # text/image post, not a video: settle it
+            record_probe(it, {"formats": [], "duration": None}, None)
+            it.duration = 0.0
+            return None
         record_probe(it, None, err)
         return err
     info = json.loads(p.stdout)
