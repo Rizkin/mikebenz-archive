@@ -7,8 +7,11 @@ challenge/rate-limit/login-wall signal the run stops immediately, records
 the event, checkpoints, and exits gracefully.
 
 Pacing: random 3-8 s between scroll batches, sequential only.
+Persistence: every new post is appended to tests/harvest/x_posts.jsonl (flushed
+immediately), so a crash loses nothing and a later pass preloads it.
 Checkpoint: tests/harvest/x_checkpoint.json after every ~50 new posts.
-Outputs: x_coverage.csv (+ checkpoint JSON). DB ingest is a separate step
+Outputs: x_coverage.csv + tests/harvest/x_harvest_data_pass<N>.json, both
+written even when the run dies. DB ingest is a separate step
 (scripts/x_harvest_ingest.py).
 """
 
@@ -29,7 +32,7 @@ from playwright.sync_api import sync_playwright
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CHECKPOINT_PATH = PROJECT_ROOT / "tests" / "harvest" / "x_checkpoint.json"
 CSV_PATH = PROJECT_ROOT / "x_coverage.csv"
-REPORT_DATA_PATH = PROJECT_ROOT / "tests" / "harvest" / "x_harvest_data.json"
+POSTS_JSONL_PATH = PROJECT_ROOT / "tests" / "harvest" / "x_posts.jsonl"
 
 CDP_URL = "http://127.0.0.1:9222"
 ACCOUNT = "MikeBenzCyber"
@@ -161,6 +164,24 @@ def write_csv(posts: dict[str, dict]) -> None:
             w.writerow(row)
 
 
+def load_known_posts() -> dict[str, dict]:
+    """Rows from earlier passes: CSV first, then the append-only JSONL on top
+    (the JSONL also holds posts from a pass that died before writing the CSV)."""
+    posts: dict[str, dict] = {}
+    if CSV_PATH.exists():
+        for row in csv.DictReader(CSV_PATH.open(encoding="utf-8")):
+            for k in ("has_video", "attachment_count", "is_reply", "is_pinned",
+                      "subscriber_locked", "detail_visited"):
+                row[k] = int(row[k] or 0)
+            posts[row["post_id"]] = row
+    if POSTS_JSONL_PATH.exists():
+        for line in POSTS_JSONL_PATH.open(encoding="utf-8"):
+            if line.strip():
+                row = json.loads(line)
+                posts[row["post_id"]] = row
+    return posts
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pass-num", type=int, default=1)
@@ -174,18 +195,13 @@ def main() -> int:
 
     posts: dict[str, dict] = {}          # post_id -> csv row
     preloaded: set[str] = set()
-    if pass_num >= 2 and CSV_PATH.exists():
+    if pass_num >= 2:
         # resume: preload prior-pass rows so overlap is skipped, not re-recorded
-        for row in csv.DictReader(CSV_PATH.open(encoding="utf-8")):
-            row["has_video"] = int(row["has_video"] or 0)
-            row["attachment_count"] = int(row["attachment_count"] or 0)
-            row["is_reply"] = int(row["is_reply"] or 0)
-            row["is_pinned"] = int(row["is_pinned"] or 0)
-            row["subscriber_locked"] = int(row["subscriber_locked"] or 0)
-            row["detail_visited"] = int(row["detail_visited"] or 0)
-            posts[row["post_id"]] = row
-            preloaded.add(row["post_id"])
-        print(f"preloaded {len(preloaded)} known post IDs from {CSV_PATH.name}", flush=True)
+        posts = load_known_posts()
+        preloaded = set(posts)
+        print(f"preloaded {len(preloaded)} known post IDs", flush=True)
+    POSTS_JSONL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    jsonl = POSTS_JSONL_PATH.open("a", encoding="utf-8")
 
     seen_per_tab: dict[str, set[str]] = {}
     new_ids: list[str] = []
@@ -198,157 +214,168 @@ def main() -> int:
     skipped_foreign = 0
     stop_reason_global = "budget_exhausted"
 
-    with sync_playwright() as pw:
-        browser = pw.chromium.connect_over_cdp(CDP_URL)
-        contexts = browser.contexts
-        if not contexts:
-            print("FATAL: no existing browser context over CDP", file=sys.stderr)
-            return 2
-        context = contexts[0]
-        page = context.new_page()
-        page.set_default_timeout(30_000)
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.connect_over_cdp(CDP_URL)
+            contexts = browser.contexts
+            if not contexts:
+                print("FATAL: no existing browser context over CDP", file=sys.stderr)
+                return 2
+            context = contexts[0]
+            page = context.new_page()
+            page.set_default_timeout(30_000)
 
-        for tab, tab_url in TABS:
-            tab_start = time.monotonic()
-            tab_deadline = min(scroll_deadline, tab_start + tab_budgets[tab] * 60)
-            seen_per_tab[tab] = set()
-            tab_new = 0
-            since_checkpoint = 0
-            stall = 0
-            last_scroll_y = -1
-            stop_reason = "budget_exhausted"
-            oldest = None
-            newest = None
+            for tab, tab_url in TABS:
+                tab_start = time.monotonic()
+                tab_deadline = min(scroll_deadline, tab_start + tab_budgets[tab] * 60)
+                seen_per_tab[tab] = set()
+                tab_new = 0
+                since_checkpoint = 0
+                stall = 0
+                last_scroll_y = -1
+                stop_reason = "budget_exhausted"
+                oldest = None
+                newest = None
 
-            print(f"[{now_iso()}] navigating to tab={tab} {tab_url}", flush=True)
-            try:
-                page.goto(tab_url, wait_until="domcontentloaded")
-                page.wait_for_selector('article[data-testid="tweet"]', timeout=30_000)
-            except Exception as exc:  # navigation/render failure -> record + next tab
-                challenges.append({"ts": now_iso(), "tab": tab,
-                                   "class": "nav_or_render_failure",
-                                   "detail": type(exc).__name__})
-                stop_reason = "nav_or_render_failure"
-                windows.append({"tab": tab, "window_start": oldest, "window_end": newest,
-                                "posts_observed": 0, "stop_reason": stop_reason})
-                continue
-
-            time.sleep(random.uniform(*DELAY_RANGE))
-
-            while time.monotonic() < tab_deadline:
-                challenge = page.evaluate(CHALLENGE_JS)
-                if challenge:
-                    challenges.append({"ts": now_iso(), "tab": tab, "class": challenge})
-                    print(f"CHALLENGE detected: {challenge} on tab={tab} — stopping run", flush=True)
-                    stop_reason = challenge
-                    stop_reason_global = challenge
-                    break
-
+                print(f"[{now_iso()}] navigating to tab={tab} {tab_url}", flush=True)
                 try:
-                    batch = page.evaluate(EXTRACT_JS, ACCOUNT)
-                except Exception as exc:
+                    page.goto(tab_url, wait_until="domcontentloaded")
+                    page.wait_for_selector('article[data-testid="tweet"]', timeout=30_000)
+                except Exception as exc:  # navigation/render failure -> record + next tab
                     challenges.append({"ts": now_iso(), "tab": tab,
-                                       "class": "extract_failure",
+                                       "class": "nav_or_render_failure",
                                        "detail": type(exc).__name__})
-                    break
+                    stop_reason = "nav_or_render_failure"
+                    windows.append({"tab": tab, "window_start": oldest, "window_end": newest,
+                                    "posts_observed": 0, "stop_reason": stop_reason})
+                    continue
 
-                new_in_batch = 0
-                for item in batch:
-                    pid = item["post_id"]
-                    if item["author"].lower() != ACCOUNT.lower():
-                        skipped_foreign += 1
-                        continue
-                    if item["is_repost"]:
-                        skipped_reposts += 1
-                        continue
-                    if pid in seen_per_tab[tab]:
-                        continue
-                    seen_per_tab[tab].add(pid)
-                    if pid in preloaded:
-                        known_traversed += 1
-                        continue
-                    # cross-tab duplicate yield (new-this-pass IDs only)
-                    if pid in posts:
-                        duplicate_across_tabs += 1
-                        # merge: a post seen on another tab may carry extra info
-                        row = posts[pid]
-                        if item["videos"] > 0:
-                            row["has_video"] = 1
-                        if item["attachment_count"] > row["attachment_count"]:
-                            row["attachment_count"] = item["attachment_count"]
-                        continue
-                    new_in_batch += 1
-                    tab_new += 1
-                    since_checkpoint += 1
-                    new_ids.append(pid)
-                    ts = item["posted_at"]
-                    if ts:
-                        oldest = ts if oldest is None or ts < oldest else oldest
-                        newest = ts if newest is None or ts > newest else newest
-                    posts[pid] = {
-                        "post_id": pid,
-                        "url": item["url"],
-                        "tab": tab,
-                        "posted_at": ts or "",
-                        "text_snippet": item["text"][:80],
-                        "has_video": 1 if item["videos"] > 0 else 0,
-                        "attachment_count": item["attachment_count"],
-                        "is_reply": 1 if item["is_reply"] else 0,
-                        "parent_post_id": "",
-                        "is_pinned": 1 if item["is_pinned"] else 0,
-                        "subscriber_locked": 1 if item["subscriber_locked"] else 0,
-                        "detail_visited": 0,
-                        "_uncertain": item["videos"] > 0 and item["attachment_count"] == 0,
-                    }
-
-                cur_scroll_y = page.evaluate("window.scrollY")
-                if new_in_batch == 0 and cur_scroll_y <= last_scroll_y:
-                    stall += 1
-                else:
-                    stall = 0
-                last_scroll_y = cur_scroll_y
-                if stall >= MAX_STALL_SCROLLS:
-                    stop_reason = "account_start_reached" if pass_num >= 2 else "end_of_list"
-                    break
-
-                if since_checkpoint >= CHECKPOINT_EVERY:
-                    write_checkpoint({
-                        "pass": pass_num,
-                        "tab": tab, "last_post_id": batch[-1]["post_id"] if batch else None,
-                        "scroll_y": cur_scroll_y,
-                        "posts_total": len(posts), "tab_new": tab_new,
-                        "known_traversed": known_traversed,
-                        "status": "running",
-                    })
-                    since_checkpoint = 0
-
-                # deeper steps while re-traversing known territory (same pacing);
-                # shallow steps once NEW post IDs appear, to avoid gaps
-                step = random.randint(1200, 2200) if new_in_batch else random.randint(2200, 3200)
-                page.mouse.wheel(0, step)
                 time.sleep(random.uniform(*DELAY_RANGE))
 
-            if stop_reason_global in ("rate_limit", "captcha", "login_wall"):
+                while time.monotonic() < tab_deadline:
+                    challenge = page.evaluate(CHALLENGE_JS)
+                    if challenge:
+                        challenges.append({"ts": now_iso(), "tab": tab, "class": challenge})
+                        print(f"CHALLENGE detected: {challenge} on tab={tab} — stopping run", flush=True)
+                        stop_reason = challenge
+                        stop_reason_global = challenge
+                        break
+
+                    try:
+                        batch = page.evaluate(EXTRACT_JS, ACCOUNT)
+                    except Exception as exc:
+                        challenges.append({"ts": now_iso(), "tab": tab,
+                                           "class": "extract_failure",
+                                           "detail": type(exc).__name__})
+                        break
+
+                    new_in_batch = 0
+                    for item in batch:
+                        pid = item["post_id"]
+                        if item["author"].lower() != ACCOUNT.lower():
+                            skipped_foreign += 1
+                            continue
+                        if item["is_repost"]:
+                            skipped_reposts += 1
+                            continue
+                        if pid in seen_per_tab[tab]:
+                            continue
+                        seen_per_tab[tab].add(pid)
+                        if pid in preloaded:
+                            known_traversed += 1
+                            continue
+                        # cross-tab duplicate yield (new-this-pass IDs only)
+                        if pid in posts:
+                            duplicate_across_tabs += 1
+                            # merge: a post seen on another tab may carry extra info
+                            row = posts[pid]
+                            if item["videos"] > 0:
+                                row["has_video"] = 1
+                            if item["attachment_count"] > row["attachment_count"]:
+                                row["attachment_count"] = item["attachment_count"]
+                            continue
+                        new_in_batch += 1
+                        tab_new += 1
+                        since_checkpoint += 1
+                        new_ids.append(pid)
+                        ts = item["posted_at"]
+                        if ts:
+                            oldest = ts if oldest is None or ts < oldest else oldest
+                            newest = ts if newest is None or ts > newest else newest
+                        posts[pid] = {
+                            "post_id": pid,
+                            "url": item["url"],
+                            "tab": tab,
+                            "posted_at": ts or "",
+                            "text_snippet": item["text"][:80],
+                            "has_video": 1 if item["videos"] > 0 else 0,
+                            "attachment_count": item["attachment_count"],
+                            "is_reply": 1 if item["is_reply"] else 0,
+                            "parent_post_id": "",
+                            "is_pinned": 1 if item["is_pinned"] else 0,
+                            "subscriber_locked": 1 if item["subscriber_locked"] else 0,
+                            "detail_visited": 0,
+                            "_uncertain": item["videos"] > 0 and item["attachment_count"] == 0,
+                        }
+                        jsonl.write(json.dumps(posts[pid]) + "\n")
+                    jsonl.flush()
+
+                    cur_scroll_y = page.evaluate("window.scrollY")
+                    if new_in_batch == 0 and cur_scroll_y <= last_scroll_y:
+                        stall += 1
+                    else:
+                        stall = 0
+                    last_scroll_y = cur_scroll_y
+                    if stall >= MAX_STALL_SCROLLS:
+                        # a stall is not proof of the account start; never claim exhaustive
+                        stop_reason = "scroll_stalled_unverified"
+                        break
+
+                    if since_checkpoint >= CHECKPOINT_EVERY:
+                        write_checkpoint({
+                            "pass": pass_num,
+                            "tab": tab, "last_post_id": batch[-1]["post_id"] if batch else None,
+                            "scroll_y": cur_scroll_y,
+                            "posts_total": len(posts), "tab_new": tab_new,
+                            "known_traversed": known_traversed,
+                            "status": "running",
+                        })
+                        since_checkpoint = 0
+
+                    # deeper steps while re-traversing known territory (same pacing);
+                    # shallow steps once NEW post IDs appear, to avoid gaps
+                    step = random.randint(1200, 2200) if new_in_batch else random.randint(2200, 3200)
+                    page.mouse.wheel(0, step)
+                    time.sleep(random.uniform(*DELAY_RANGE))
+
+                if stop_reason_global in ("rate_limit", "captcha", "login_wall"):
+                    windows.append({"tab": tab, "window_start": oldest, "window_end": newest,
+                                    "posts_observed": tab_new, "stop_reason": stop_reason})
+                    break  # global stop: no further tabs
+                if time.monotonic() >= scroll_deadline and stop_reason == "budget_exhausted":
+                    stop_reason = "time_budget_global"
+                elif stop_reason == "budget_exhausted":
+                    stop_reason = "time_budget_tab"
                 windows.append({"tab": tab, "window_start": oldest, "window_end": newest,
                                 "posts_observed": tab_new, "stop_reason": stop_reason})
-                break  # global stop: no further tabs
-            if time.monotonic() >= scroll_deadline and stop_reason == "budget_exhausted":
-                stop_reason = "time_budget_global"
-            elif stop_reason == "budget_exhausted":
-                stop_reason = "time_budget_tab"
-            windows.append({"tab": tab, "window_start": oldest, "window_end": newest,
-                            "posts_observed": tab_new, "stop_reason": stop_reason})
-            print(f"[{now_iso()}] tab={tab} done: {tab_new} new, stop={stop_reason}", flush=True)
-            write_checkpoint({"pass": pass_num, "tab": tab, "last_post_id": None,
-                              "scroll_y": page.evaluate("window.scrollY"),
-                              "posts_total": len(posts), "tab_new": tab_new,
-                              "known_traversed": known_traversed,
-                              "status": "tab_done"})
-            if time.monotonic() >= scroll_deadline:
-                stop_reason_global = "time_budget_global"
-                break
+                print(f"[{now_iso()}] tab={tab} done: {tab_new} new, stop={stop_reason}", flush=True)
+                write_checkpoint({"pass": pass_num, "tab": tab, "last_post_id": None,
+                                  "scroll_y": page.evaluate("window.scrollY"),
+                                  "posts_total": len(posts), "tab_new": tab_new,
+                                  "known_traversed": known_traversed,
+                                  "status": "tab_done"})
+                if time.monotonic() >= scroll_deadline:
+                    stop_reason_global = "time_budget_global"
+                    break
 
-        page.close()
+            page.close()
+    except Exception as exc:  # keep what was collected; outputs below still get written
+        stop_reason_global = f"crashed:{type(exc).__name__}"
+        challenges.append({"ts": now_iso(), "tab": None, "class": "crash",
+                           "detail": f"{type(exc).__name__}: {exc}"[:200]})
+        print(f"CRASH: {stop_reason_global}; saving collected posts", file=sys.stderr, flush=True)
+    finally:
+        jsonl.close()
 
     elapsed_min = (time.monotonic() - run_start) / 60
     write_csv(posts)
@@ -359,8 +386,8 @@ def main() -> int:
 
     new_posts = [posts[i] for i in new_ids]
     video_posts = [p for p in new_posts if p["has_video"]]
-    REPORT_DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_DATA_PATH.write_text(json.dumps({
+    report_path = PROJECT_ROOT / "tests" / "harvest" / f"x_harvest_data_pass{pass_num}.json"
+    report_path.write_text(json.dumps({
         "pass": pass_num,
         "run_started": run_started_iso, "run_finished": now_iso(),
         "elapsed_min": round(elapsed_min, 2),

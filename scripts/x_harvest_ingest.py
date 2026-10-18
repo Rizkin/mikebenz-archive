@@ -1,7 +1,8 @@
-"""A1 ingest: x_harvest_data.json -> manifest DB (posts, media, coverage_windows).
+"""A1 ingest: harvest outputs -> manifest DB (posts, media, coverage_windows).
 
-Reads tests/harvest/x_harvest_data.json (written by scripts/x_harvest.py),
-initializes the manifest DB if needed, and inserts under the WriterLock:
+Posts come from the cumulative x_coverage.csv; coverage windows from every
+tests/harvest/x_harvest_data_pass*.json (written by scripts/x_harvest.py).
+Re-running is idempotent and never deletes rows. Initializes the manifest DB if needed, and inserts under the WriterLock:
 - posts: one row per harvested post (INSERT OR IGNORE; idempotent)
 - media: for posts carrying video, platform='x', status='discovered';
   one row per video attachment when the count is known, else one row with
@@ -11,6 +12,7 @@ initializes the manifest DB if needed, and inserts under the WriterLock:
 
 from __future__ import annotations
 
+import csv
 import json
 import sys
 from pathlib import Path
@@ -20,15 +22,22 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.archive.db import WriterLock, connect, init_db  # noqa: E402
 
-DATA_PATH = PROJECT_ROOT / "tests" / "harvest" / "x_harvest_data.json"
+CSV_PATH = PROJECT_ROOT / "x_coverage.csv"
+HARVEST_DIR = PROJECT_ROOT / "tests" / "harvest"
 DB_PATH = PROJECT_ROOT / "archive" / "manifest.sqlite3"
 PLATFORM = "x"
 
 
 def main() -> int:
-    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-    posts = data["posts"]
-    windows = data["windows"]
+    posts = []
+    for row in csv.DictReader(CSV_PATH.open(encoding="utf-8")):
+        for k in ("has_video", "attachment_count", "is_reply", "is_pinned",
+                  "subscriber_locked", "detail_visited"):
+            row[k] = int(row[k] or 0)
+        posts.append(row)
+    windows = []
+    for f in sorted(HARVEST_DIR.glob("x_harvest_data_pass*.json")):
+        windows += json.loads(f.read_text(encoding="utf-8"))["windows"]
 
     init_db(DB_PATH)
     with WriterLock(DB_PATH):
@@ -53,18 +62,11 @@ def main() -> int:
                     n_posts += cur.rowcount
 
                 n_media = 0
-                # Re-do pass: X renders the video player INSIDE a tweetPhoto
-                # container, so attachment_count over-counts video posts. The
-                # true attachment count for video posts is therefore NOT known
-                # from the listing -> exactly one media row per video post
-                # (attachment_index 0, media_type 'video'), with
-                # failure_reason='attachments_uncertain' when count > 1.
-                conn.execute(
-                    "DELETE FROM media WHERE platform=?"
-                    " AND id NOT IN (SELECT media_id FROM download_attempts)"
-                    " AND id NOT IN (SELECT media_id FROM transcripts)",
-                    (PLATFORM,),
-                )
+                # X renders the video player INSIDE a tweetPhoto container, so
+                # attachment_count over-counts video posts. The true attachment
+                # count is NOT known from the listing -> exactly one media row
+                # per video post (attachment_index 0, media_type 'video'), with
+                # failure_reason='attachments_uncertain' when count != 1.
                 for p in posts:
                     if not p["has_video"]:
                         continue
@@ -87,6 +89,12 @@ def main() -> int:
                     n_media += cur.rowcount
 
                 for w in windows:
+                    if conn.execute(
+                        "SELECT 1 FROM coverage_windows WHERE platform=? AND window_start=?"
+                        " AND window_end=? AND stop_reason IS ? AND posts_observed=?",
+                        (PLATFORM, w["window_start"] or "", w["window_end"] or "",
+                         w["stop_reason"], w["posts_observed"])).fetchone():
+                        continue
                     conn.execute(
                         "INSERT INTO coverage_windows (platform, window_start, window_end,"
                         " stop_reason, posts_observed) VALUES (?,?,?,?,?)",

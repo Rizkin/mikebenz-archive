@@ -3,7 +3,7 @@
 - **Date:** 2026-10-14 (run 20:37–21:14 local / 15:07–15:43 UTC)
 - **Session:** operator's real Chrome via CDP `http://127.0.0.1:9222`, existing context, one new tab; subscriber session active throughout.
 - **Method:** listing-first scroll harvest of Posts / Replies (author-owned only) / Media tabs. DOM batch extracted **before** each scroll (virtualized-list safe), continuous dedupe by post ID, random 3–8 s pacing, sequential requests only. **No media downloaded. No detail pages opened. No access-control bypass.**
-- **Scripts:** `scripts/x_harvest.py` (collector), `scripts/x_harvest_ingest.py` (manifest ingest). Checkpoint: `tests/harvest/x_checkpoint.json`; raw run data: `tests/harvest/x_harvest_data.json`.
+- **Scripts:** `scripts/x_harvest.py` (collector), `scripts/x_harvest_ingest.py` (manifest ingest). Checkpoint: `tests/harvest/x_checkpoint.json`; raw run data: `tests/harvest/x_harvest_data_pass<N>.json`.
 - **Deliverable CSV:** `x_coverage.csv` — 1,152 rows (one per unique author-owned post).
 
 ## Counts per tab (unique posts first-seen on that tab)

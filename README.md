@@ -55,7 +55,7 @@ Personal-use archive of Mike Benz's X posts and linked video (including subscrib
 
 | # | Task | Notes |
 |---|---|---|
-| 1 | **X harvest pass 2+** (agent-7) | Scroll deeper than Posts 2026-02-10 / Replies 2026-05-02 / Media 2025-11-15; checkpoints make resumes free. Chrome window with the signed-in session must be open (`scripts/signin_chrome.py` re-launches it; session persists in `archive/cache/chrome_profile`). Was interrupted by an API quota window, not by X. |
+| 1 | **X harvest pass 2+** (agent-7) | Scroll deeper than Posts 2026-02-10 / Replies 2026-05-02 / Media 2025-11-15; pass 2 preloads known posts from `x_coverage.csv` + `tests/harvest/x_posts.jsonl` (new posts are appended per batch, so a crash loses nothing), but it still re-scrolls from the top of each tab at normal pacing; a stalled scroll is recorded as `scroll_stalled_unverified`, never as account start. Chrome window with the signed-in session must be open (`scripts/signin_chrome.py` re-launches it; session persists in `archive/cache/chrome_profile`). Was interrupted by an API quota window, not by X. |
 | 2 | **B-05 12-item pilot manifest** | Links only (no downloads); mark unavailable categories untested |
 | 3 | **B-06 discovery metrics consolidation** | Combine Rumble + X metric sets |
 | 4 | **Gate B: `ACCESS_GATE.md`** | Versions, tested URLs, storage estimate from real sizes, throughput, blockers — **STOP for operator go before any historical batch** |
