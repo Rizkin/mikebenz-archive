@@ -71,16 +71,22 @@ Personal-use archive of Mike Benz's X posts and linked video (including subscrib
 3. Resume A1 pass 2 with the prompt pattern in git history / TASKS.md.
 4. Do not skip rungs: harvest completion → pilot manifest → Gate B → downloads.
 
-## Four counts (at parking)
+## Transcript run (2026-10-18)
 
-| Count | Value |
+Operator scope: transcripts only, videos >= 15 min, X subscriber content first. Gate B go recorded in `GATE_B_APPROVED` / `ACCESS_GATE.md`.
+
+Pipeline (`scripts/transcript_pipeline.py`): probe -> platform captions if present, else lowest-quality audio -> OpenRouter `whisper-large-v3-turbo` (local faster-whisper on the GPU as fallback) -> media deleted after the transcript is stored. Supervised workers (`supervise_pipeline.py`), monitor (`monitor_workers.py`), heartbeat (`heartbeat.py`). Idempotent: re-running skips anything with an active transcript.
+
+| Result | Value |
 |---|---|
-| Posts observed (X) | 1,152 |
-| Media discovered | 622 (402 X + 220 Rumble) |
-| Media archived | 0 |
-| Media transcribed | 0 |
+| Media rows | 837 (220 Rumble, 617 X) |
+| Long videos (>= 15 min) transcribed | all (Rumble 84; X public 79; X subscriber 84; plus 3 pilot items) |
+| Transcripts | 255 active (Rumble 31 ASR + 56 caption; X 140 ASR + 28 caption), ~384k segments |
+| Audio covered | ~417 h of video |
+| OpenRouter spend | ~$4 today (key limit raised to $14 mid-run) |
+| Not transcribed by design | videos < 15 min, non-video posts, GIFs (`no_duration`) |
 
-Coverage is **not** exhaustive: X pass 1 stopped on time budget; Rumble channel fully enumerated (with the Shorts-tab caveat documented).
+Coverage is **not** exhaustive for X history: harvest passes 1-2 reached 1,785 posts; older posts need another harvest pass. Known caveats: ASR runs in 20-min chunks (a boundary word can be clipped); the same video posted twice is transcribed twice (A3 dedup pending).
 
 ## Hard rules (never relax)
 
