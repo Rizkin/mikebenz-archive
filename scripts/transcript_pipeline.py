@@ -131,7 +131,7 @@ def _write(fn):
 
 
 GPU_LOCK = ROOT / "archive" / "gpu.lock"
-ASR = {"mode": "cloud", "cloud_model": "openai/whisper-large-v3-turbo", "parallel": 3}
+ASR = {"mode": "cloud", "cloud_model": "openai/whisper-large-v3-turbo", "parallel": 3, "fragments": 12}
 
 
 def gpu_transcribe(media: str, model: str, compute: str):
@@ -275,7 +275,7 @@ def do_asr(it: Item, jar, model: str, compute: str):
 
 
 def _asr_locked(it: Item, jar, model: str, compute: str, stem: Path):
-    p, err = ytdlp(["-f", ASR_FORMAT, "-o", f"{stem}.%(ext)s"], it, jar, 3600)
+    p, err = ytdlp(["-f", ASR_FORMAT, "-N", str(ASR["fragments"]), "-o", f"{stem}.%(ext)s"], it, jar, 3600)
     media = next((f for f in sorted(PART_DIR.glob(stem.name + ".*"))
                   if f.suffix not in (".lock", ".part", ".ytdl")), None)
     if err or not media:
@@ -320,12 +320,14 @@ def main() -> int:
                     help="cloud = OpenRouter Whisper (falls back to local on error); local = faster-whisper on GPU")
     ap.add_argument("--cloud-model", default=ASR["cloud_model"])
     ap.add_argument("--cloud-parallel", type=int, default=ASR["parallel"])
+    ap.add_argument("--fragments", type=int, default=ASR["fragments"],
+                    help="concurrent HLS fragments per download (X serves ~21 KB/s per sequential stream)")
     ap.add_argument("--model", default="medium")
     ap.add_argument("--compute", default="int8_float16")
     ap.add_argument("--dry-run", action="store_true", help="offline: print the plan only")
     a = ap.parse_args()
 
-    ASR.update(mode=a.asr, cloud_model=a.cloud_model, parallel=a.cloud_parallel)
+    ASR.update(mode=a.asr, cloud_model=a.cloud_model, parallel=a.cloud_parallel, fragments=a.fragments)
     conn = connect(DB)
     items = load_items(conn, a.manifest)
     conn.close()
