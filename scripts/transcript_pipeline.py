@@ -275,8 +275,9 @@ def do_asr(it: Item, jar, model: str, compute: str):
 
 def _asr_locked(it: Item, jar, model: str, compute: str, stem: Path):
     p, err = ytdlp(["-f", ASR_FORMAT, "-o", f"{stem}.%(ext)s"], it, jar, 3600)
-    media = next(iter(sorted(PART_DIR.glob(stem.name + ".*"))), None)
-    if err or not media or media.suffix == ".part":
+    media = next((f for f in sorted(PART_DIR.glob(stem.name + ".*"))
+                  if f.suffix not in (".lock", ".part", ".ytdl")), None)
+    if err or not media:
         return err or "download_failed"
     try:
         dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(media)],
@@ -361,6 +362,9 @@ def main() -> int:
             except guards.DownloadBlocked as e:
                 print("STOP:", e)
                 break
+            except Exception as e:                      # one bad item must not kill the worker
+                err = f"exception_{type(e).__name__}"
+                print(f"    {tag}: {type(e).__name__}: {str(e)[:150]}", file=sys.stderr, flush=True)
             if err:
                 record_failure(it, err)
                 done[f"failed_{err}"] += 1
