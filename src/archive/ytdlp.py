@@ -16,6 +16,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 VENV_YTDLP = PROJECT_ROOT / ".venv" / "Scripts" / "yt-dlp.exe"
+VENV_YTDLP_POSIX = PROJECT_ROOT / ".venv" / "bin" / "yt-dlp"
 
 REDACTED = "<redacted>"
 
@@ -89,8 +90,9 @@ def classify_error(stderr: str) -> tuple[str | None, int | None]:
 
 
 def _binary() -> str:
-    if VENV_YTDLP.exists():
-        return str(VENV_YTDLP)
+    for candidate in (VENV_YTDLP, VENV_YTDLP_POSIX):
+        if candidate.exists():
+            return str(candidate)
     found = shutil.which("yt-dlp")
     if found:
         return found
