@@ -131,6 +131,7 @@ def _write(fn):
 
 
 GPU_LOCK = ROOT / "archive" / "gpu.lock"
+ASR = {"mode": "cloud", "cloud_model": "openai/whisper-large-v3-turbo", "parallel": 3}
 
 
 def gpu_transcribe(media: str, model: str, compute: str):
@@ -282,13 +283,25 @@ def _asr_locked(it: Item, jar, model: str, compute: str, stem: Path):
     try:
         dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(media)],
                                    capture_output=True, text=True).stdout.strip())
-        (segs, info, _), asr_version = gpu_transcribe(str(media), model, compute)
+        segs, info, engine, asr_version, used_model, used_compute = None, None, None, None, model, compute
+        if ASR["mode"] == "cloud":
+            try:
+                import cloud_asr
+                segs, info, wall, cost = cloud_asr.transcribe_cloud(str(media), ASR["cloud_model"], ASR["parallel"])
+                engine, asr_version, used_model, used_compute = "openrouter", "audio/transcriptions", ASR["cloud_model"], None
+                print(f"    cloud asr: {dur/60:.0f} min in {wall:.0f}s, ${cost:.4f}", flush=True)
+            except cloud_asr.CloudASRError as e:      # includes missing key; fall back to local GPU
+                print(f"    cloud asr failed ({str(e)[:120]}); falling back to local Whisper", file=sys.stderr, flush=True)
+                segs = None
+        if segs is None:
+            (segs, info, _), asr_version = gpu_transcribe(str(media), model, compute)
+            engine = "faster-whisper"
         if not segs:
             return "asr_no_speech"
         if abs(segs[-1][1] - dur) > max(0.1 * dur, 120) and segs[-1][1] < 0.8 * dur:
             print(f"    warn: transcript ends {segs[-1][1]:.0f}s of {dur:.0f}s", file=sys.stderr)
-        store_transcript(it, "asr", segs, raw_path=None, engine="faster-whisper",
-                         engine_version_=asr_version, model=model, compute=compute, lang=info.language)
+        store_transcript(it, "asr", segs, raw_path=None, engine=engine,
+                         engine_version_=asr_version, model=used_model, compute=used_compute, lang=info.language)
         return None
     finally:
         media.unlink(missing_ok=True)            # transcripts only: do not keep media
@@ -302,11 +315,16 @@ def main() -> int:
     ap.add_argument("--subscriber-only", action="store_true")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--shard", help="i/N: this worker takes media_id %% N == i (parallel workers)")
+    ap.add_argument("--asr", choices=["cloud", "local"], default="cloud",
+                    help="cloud = OpenRouter Whisper (falls back to local on error); local = faster-whisper on GPU")
+    ap.add_argument("--cloud-model", default=ASR["cloud_model"])
+    ap.add_argument("--cloud-parallel", type=int, default=ASR["parallel"])
     ap.add_argument("--model", default="medium")
     ap.add_argument("--compute", default="int8_float16")
     ap.add_argument("--dry-run", action="store_true", help="offline: print the plan only")
     a = ap.parse_args()
 
+    ASR.update(mode=a.asr, cloud_model=a.cloud_model, parallel=a.cloud_parallel)
     conn = connect(DB)
     items = load_items(conn, a.manifest)
     conn.close()
