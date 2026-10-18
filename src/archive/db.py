@@ -128,6 +128,29 @@ def migrate(conn: sqlite3.Connection, migrations_dir: os.PathLike | str) -> list
     return newly_applied
 
 
+def write(db_path: os.PathLike | str, fn, *, wait_sec: float = 300.0):
+    """Run fn(conn) in one transaction under the single-writer lock, waiting for other workers."""
+    import random
+    deadline = time.monotonic() + wait_sec
+    while True:
+        try:
+            lock = WriterLock(db_path).acquire()
+            break
+        except WriterLockError:
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(random.uniform(0.2, 0.8))
+    try:
+        conn = connect(db_path)
+        try:
+            with conn:
+                return fn(conn)
+        finally:
+            conn.close()
+    finally:
+        lock.release()
+
+
 def init_db(db_path: os.PathLike | str) -> Path:
     """Create (if needed) and migrate the manifest DB under the writer lock."""
     db_path = Path(db_path)
