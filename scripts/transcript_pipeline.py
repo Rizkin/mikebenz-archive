@@ -131,7 +131,7 @@ def _write(fn):
 
 
 GPU_LOCK = ROOT / "archive" / "gpu.lock"
-ASR = {"mode": "cloud", "cloud_model": "openai/whisper-large-v3-turbo", "parallel": 3, "fragments": 12}
+ASR = {"mode": "local", "cloud_model": "openai/whisper-large-v3-turbo", "parallel": 3, "fragments": 12}
 
 
 def gpu_transcribe(media: str, model: str, compute: str):
@@ -320,8 +320,8 @@ def main() -> int:
     ap.add_argument("--public-only", action="store_true", help="non-subscriber items only (anonymous requests, no cookies)")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--shard", help="i/N: this worker takes media_id %% N == i (parallel workers)")
-    ap.add_argument("--asr", choices=["cloud", "local"], default="cloud",
-                    help="cloud = OpenRouter Whisper (falls back to local on error); local = faster-whisper on GPU")
+    ap.add_argument("--asr", choices=["cloud", "local"], default="local",
+                    help="local = faster-whisper on the GPU (default); cloud = OpenRouter Whisper (opt-in only)")
     ap.add_argument("--cloud-model", default=ASR["cloud_model"])
     ap.add_argument("--cloud-parallel", type=int, default=ASR["parallel"])
     ap.add_argument("--fragments", type=int, default=ASR["fragments"],

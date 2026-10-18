@@ -1,12 +1,13 @@
 """Knowledge-graph extraction worker for ONE provider (run one process per provider).
 
-  kg_extract.py --provider openai [--threads 8] [--model gpt-4.1-mini] [--max-usd 8]
-  kg_extract.py --provider kimi   [--threads 4]
+  kg_extract.py --provider kimi [--threads 6]
+  kg_extract.py --provider glm  [--threads 4]
   --pilot-ids 1,2,3   run exactly these chunks for this provider (cross-provider comparison)
 
 Providers share one queue: a chunk is claimed (kg_extractions row) by exactly one provider in
-normal mode. openai = chat-completions API with OPENAI_API_KEY; kimi = the `kimi` CLI on the
-operator's Kimi Code login (no OpenRouter, no Claude). Prompt: prompts/kg_extract.md.
+normal mode. kimi = the `kimi` CLI on the operator's Kimi Code login; glm = the `glm` wrapper
+(Claude Code harness on the operator's Z.ai GLM plan). Subscription CLIs only: no OpenAI, no
+OpenRouter, no metered API. Prompt: prompts/kg_extract.md.
 Finishes with a `summary:` line (the supervisor relies on it).
 """
 from __future__ import annotations
@@ -14,14 +15,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import random
 import subprocess
 import sys
 import tempfile
 import threading
 import time
-import urllib.error
-import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -33,14 +31,12 @@ from kg_lib import build_prompt, extract_json, validate  # noqa: E402
 from src.archive import db  # noqa: E402
 
 DB = ROOT / "archive" / "manifest.sqlite3"
-OPENAI_URL = "https://api.openai.com/v1/chat/completions"
-PRICE = {"gpt-4.1-mini": (0.40, 1.60), "gpt-4.1": (2.00, 8.00), "gpt-4o-mini": (0.15, 0.60)}  # USD / M tokens (list price)
 STALE_CLAIM_MIN = 20
 STOP_AFTER_FAILURES = 12      # consecutive failures -> stop (provider down / quota / auth)
 BATCH = 8
 
 lock = threading.Lock()
-state = {"ok": 0, "failed": 0, "consec_fail": 0, "usd": 0.0, "stop": False, "t0": time.monotonic()}
+state = {"ok": 0, "failed": 0, "consec_fail": 0, "stop": False, "t0": time.monotonic()}
 
 
 def claim(provider: str, n: int, pilot_ids: list[int] | None):
@@ -78,31 +74,6 @@ def finish(chunk_id, provider, model, status, **kw):
     db.write(DB, fn)
 
 
-def call_openai(prompt: str, model: str):
-    key = os.environ.get("OPENAI_API_KEY")
-    if not key:
-        raise RuntimeError("OPENAI_API_KEY not set")
-    body = json.dumps({"model": model, "temperature": 0, "response_format": {"type": "json_object"},
-                       "messages": [{"role": "system", "content": "You output only valid JSON."},
-                                    {"role": "user", "content": prompt}]}).encode()
-    last = ""
-    for attempt in range(6):
-        req = urllib.request.Request(OPENAI_URL, data=body, headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
-        try:
-            with urllib.request.urlopen(req, timeout=180) as r:
-                d = json.loads(r.read())
-            u = d.get("usage", {})
-            return d["choices"][0]["message"]["content"], u.get("prompt_tokens"), u.get("completion_tokens")
-        except urllib.error.HTTPError as e:
-            last = f"HTTP {e.code} {e.read()[:160]!r}"
-            if e.code not in (408, 409, 429, 500, 502, 503, 504):
-                raise RuntimeError(last) from None
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
-            last = type(e).__name__
-        time.sleep(min(60, 2 ** attempt) + random.uniform(0, 1.5))
-    raise RuntimeError(f"gave up after retries ({last})")
-
-
 def call_kimi(prompt: str, _model: str):
     env = dict(os.environ)
     with tempfile.TemporaryDirectory(prefix="kimi_kg_") as d:       # empty cwd: nothing for the agent to touch
@@ -113,29 +84,39 @@ def call_kimi(prompt: str, _model: str):
     return p.stdout, None, None
 
 
-def work(provider: str, model: str, row, max_usd: float | None):
+def call_glm(prompt: str, _model: str):
+    with tempfile.TemporaryDirectory(prefix="glm_kg_") as d:        # empty cwd: nothing for the agent to touch
+        p = subprocess.run(["glm", prompt + "\n\nReturn ONLY the JSON object. Do not use any tools or read any files."],
+                           capture_output=True, text=True, timeout=900, cwd=d, errors="replace")
+    try:
+        out = json.loads(p.stdout)
+    except ValueError:
+        raise RuntimeError(f"glm rc={p.returncode}: {(p.stderr or p.stdout)[-160:]}") from None
+    if out.get("is_error") or not out.get("result"):
+        raise RuntimeError(f"glm error: {str(out.get('result') or out)[:160]}")
+    return out["result"], None, None
+
+
+CALLERS = {"kimi": call_kimi, "glm": call_glm}
+
+
+def work(provider: str, model: str, row):
     cid, text, s, e, post_text, plat, pid = row
     source = (post_text or f"{plat} {pid}")[:120].replace("\n", " ")
     prompt = build_prompt(text, source, s, e)
     t0 = time.monotonic()
     try:
-        raw, tin, tout = (call_openai if provider == "openai" else call_kimi)(prompt, model)
+        raw, tin, tout = CALLERS[provider](prompt, model)
         obj = extract_json(raw)
         if obj is None:
             raise ValueError("no JSON object with 'entities' in response")
         clean, dropped = validate(obj)
-        usd = None
-        if provider == "openai" and tin is not None:
-            pin, pout = PRICE.get(model, (0, 0))
-            usd = (tin * pin + (tout or 0) * pout) / 1e6
+        usd = None                                      # subscription CLIs: not metered per call
         finish(cid, provider, model, "ok", latency=time.monotonic() - t0, tin=tin, tout=tout, usd=usd,
                dropped=dropped, result=json.dumps(clean, ensure_ascii=False))
         with lock:
             state["ok"] += 1
             state["consec_fail"] = 0
-            state["usd"] += usd or 0
-            if max_usd is not None and state["usd"] >= max_usd:
-                state["stop"] = True
     except Exception as ex:
         finish(cid, provider, model, "failed", latency=time.monotonic() - t0, error=f"{type(ex).__name__}: {ex}"[:300])
         with lock:
@@ -146,7 +127,7 @@ def work(provider: str, model: str, row, max_usd: float | None):
                 print(f"STOP: {STOP_AFTER_FAILURES} consecutive failures; last: {type(ex).__name__}: {str(ex)[:140]}", flush=True)
 
 
-def loop(provider, model, pilot_ids, max_usd, limit):
+def loop(provider, model, pilot_ids, limit):
     taken = 0
     while not state["stop"]:
         n = BATCH if limit is None else min(BATCH, limit - taken)
@@ -160,31 +141,30 @@ def loop(provider, model, pilot_ids, max_usd, limit):
             if state["stop"]:
                 finish(r[0], provider, model, "failed", error="skipped: worker stopping")
                 continue
-            work(provider, model, r, max_usd)
+            work(provider, model, r)
             with lock:
                 done = state["ok"] + state["failed"]
             if done % 25 == 0:
-                print(f"[{provider}] ok={state['ok']} failed={state['failed']} usd=${state['usd']:.3f} "
+                print(f"[{provider}] ok={state['ok']} failed={state['failed']} "
                       f"{(time.monotonic()-state['t0'])/60:.1f} min", flush=True)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--provider", choices=["openai", "kimi"], required=True)
+    ap.add_argument("--provider", choices=["kimi", "glm"], required=True)
     ap.add_argument("--model")
     ap.add_argument("--threads", type=int)
-    ap.add_argument("--max-usd", type=float, help="stop after this much metered spend (openai)")
     ap.add_argument("--pilot-ids", help="comma-separated chunk ids to run for this provider")
     ap.add_argument("--limit", type=int, help="max chunks this process takes (split across threads)")
     a = ap.parse_args()
-    model = a.model or ("gpt-4.1-mini" if a.provider == "openai" else "kimi-code-default")
-    threads = a.threads or (8 if a.provider == "openai" else 4)
+    model = a.model or ("kimi-code-default" if a.provider == "kimi" else "glm-default")
+    threads = a.threads or (6 if a.provider == "kimi" else 4)
     pilot = [int(x) for x in a.pilot_ids.split(",")] if a.pilot_ids else None
     db.init_db(DB)
     per = None if a.limit is None else -(-a.limit // threads)
     with ThreadPoolExecutor(max_workers=threads) as ex:
-        list(ex.map(lambda _: loop(a.provider, model, pilot, a.max_usd, per), range(threads)))
-    print(f"summary: provider={a.provider} model={model} ok={state['ok']} failed={state['failed']} usd=${state['usd']:.3f} "
+        list(ex.map(lambda _: loop(a.provider, model, pilot, per), range(threads)))
+    print(f"summary: provider={a.provider} model={model} ok={state['ok']} failed={state['failed']} "
           f"minutes={(time.monotonic()-state['t0'])/60:.1f}", flush=True)
     return 0
 
