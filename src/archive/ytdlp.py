@@ -29,7 +29,9 @@ _SECRET_PATTERNS = [
     re.compile(
         r"(?i)\b(sig|signature|token|session|sessionid|auth|auth_token|"
         r"access_token|bearer|api[-_]?key|secret|ct0|kdt|twid|"
-        r"personalization_id|guest_id|sapisid|ssid|hsid|sid)(=|%3D)([^\s&\"']+)"
+        r"personalization_id|guest_id|sapisid|ssid|hsid|sid|"
+        # CloudFront signed URLs / Akamai tokens / generic HMAC
+        r"policy|key-pair-id|hdnts|hdnea|hmac|__token__)(=|%3D)([^\s&\"']+)"
     ),
     re.compile(r"(?im)^(authorization\s*:\s*).*$"),
 ]

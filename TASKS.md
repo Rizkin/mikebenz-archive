@@ -22,7 +22,7 @@ Status values: pending | in_progress | blocked | done. Owner: lead or A1–A9 ro
 | B-01/02/03 | Auth-handoff adapter (a/b/c) | lead | built; playback+metadata checks running; download check deferred to download phase | `ACCESS_ACCEPTANCE.md` |
 | B-04 | Metadata-only public probes | lead | done | `tests/probes/B-04_probes.md` |
 | B-08 | **Rumble link harvest (PRIORITY, metadata-only)** | A2 | done | `rumble_coverage.csv` — 220 items, All=Videos∪Live exactly, zero exclusions, commit 7741a0c |
-| B-09 | X link harvest via live session (listing-first, no downloads) | A1 | pass 1 done (1,152 posts, 401 video posts, 0 challenges, commit 521b92f); pass 2 running for older windows | `x_coverage.csv` + six metrics; windows: Posts→2026-02-10, Replies→2026-05-02, Media→2025-11-15 so far |
+| B-09 | X link harvest via live session (listing-first, no downloads) | A1 | pass 1 done (1,152 posts, 401 video posts, 0 challenges, commit 521b92f); pass 2 PARKED (API quota window), not running | `x_coverage.csv` + six metrics; windows: Posts→2026-02-10, Replies→2026-05-02, Media→2025-11-15 so far |
 | B-05 | 12-item pilot — REDEFINED: manifest rows only, no media downloads | A4 | pending | pilot manifest, unavailable categories marked untested |
 | B-06 | Discovery metrics measurement (6 metrics) | A1 | pending | metrics table |
 | B-10 | Download phase (LOWEST quality `wv*+wa/w`, per D-011) — starts only after links harvested + operator go | A4 | pending | verified assets + storage ledger |
@@ -35,7 +35,7 @@ Status values: pending | in_progress | blocked | done. Owner: lead or A1–A9 ro
 | M1-01 | X discovery collector (listing-first) | A1 | pending | `x_coverage.csv` + metrics |
 | M1-02 | Rumble coverage | A2 | pending | `rumble_coverage.csv` |
 | M1-03 | Identity/dedup | A3 | pending | dedup decisions + ambiguity queue |
-| M1-04 | Media pipeline, admission control, ≤720p | A4 | pending | verified assets + storage ledger |
+| M1-04 | Media pipeline, admission control (`src/archive/guards.py`), lowest quality `wv*+wa/w` (D-011) | A4 | pending | verified assets + storage ledger |
 | M1-05 | Transcription benchmarks + QA | A5 | pending | benchmark table + quality flags |
 | M1-06 | Archive reports | A8 | pending | `INDEX.md`, `COVERAGE.md` |
 | M1-07 | QA adversarial suite | A9 | pending | acceptance evidence per case |

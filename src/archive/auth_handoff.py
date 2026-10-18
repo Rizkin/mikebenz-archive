@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
+from . import guards
 from . import ytdlp as ytdlp_mod
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -110,7 +111,10 @@ def write_cookie_jar(cookies: list[dict], jar_path: Path | str = DEFAULT_JAR) ->
     jar_path.parent.mkdir(parents=True, exist_ok=True)
     lines = [NETSCAPE_HEADER]
     lines += [_netscape_line(c) + "\n" for c in cookies]
-    jar_path.write_text("".join(lines), encoding="utf-8", newline="\n")
+    # create owner-only from the start on POSIX (no world-readable window)
+    fd = os.open(jar_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("".join(lines))
     _restrict_to_owner(jar_path)
     return jar_path
 
@@ -328,7 +332,11 @@ class AuthAdapter:
             except Exception as exc:  # playwright errors carry no cookies
                 return CheckResult("playback", "c", False,
                                    ytdlp_mod.scrub(str(exc))[:500])
-        return self._run_ytdlp_check("playback", url, ["--skip-download", "-g"])
+        result = self._run_ytdlp_check("playback", url, ["--skip-download", "-g"])
+        if result.ok:  # -g prints signed media URLs; keep only a count
+            n = len([l for l in result.detail.splitlines() if l.strip()])
+            result.detail = f"resolved {n} media URL(s)"
+        return result
 
     def metadata_check(self, url: str) -> CheckResult:
         """Extract id/title/duration without downloading."""
@@ -341,7 +349,15 @@ class AuthAdapter:
             "metadata", url,
             ["--skip-download", "--print", "%(id)s\t%(title)s\t%(duration)s"])
 
-    def download(self, url: str, dest: Path | str) -> CheckResult:
+    def download(self, url: str, dest: Path | str, *, batch: bool = False) -> CheckResult:
+        """Single-item download. `batch=True` (historical batches) additionally
+        requires the Gate B operator approval."""
+        try:
+            if batch:
+                guards.require_gate_b()
+            guards.check_admission(Path(dest).parent)
+        except guards.DownloadBlocked as exc:
+            return CheckResult("download", self.mechanism, False, str(exc))
         if self.mechanism == "c":
             prereq = self._ytdlp_prereq()
             if prereq:
@@ -359,7 +375,7 @@ class AuthAdapter:
         dest.parent.mkdir(parents=True, exist_ok=True)
         result = self._run_ytdlp_check(
             "download", url,
-            ["--no-progress", "--part", "-o", str(dest)])
+            ["--no-progress", "--part", "-f", guards.DOWNLOAD_FORMAT, "-o", str(dest)])
         if result.ok:
             try:
                 result.extra["bytes_downloaded"] = dest.stat().st_size
@@ -368,24 +384,28 @@ class AuthAdapter:
         return result
 
     def refresh_check(self, url: str) -> CheckResult:
-        """Verify the session material is still fresh (re-export and
-        compare cookie NAME SETS — values are never compared or logged)."""
-        if self.mechanism == "a":
-            if self.context is None:
-                return CheckResult("refresh", "a", None,
-                                   f"{REQUIRES_LIVE}: no Playwright context")
-            before = self._jar_cookie_names()
-            sanitized = self.export_cookies()
-            after = {c["name"] for c in sanitized}
-            detail = f"{len(after)} cookies re-exported"
-            if before is not None:
-                gained, lost = sorted(after - before), sorted(before - after)
-                detail += f"; gained={gained or '[]'} lost={lost or '[]'}"
-            return CheckResult("refresh", "a", True, detail,
-                               extra={"cookies": sanitized})
-        return CheckResult("refresh", self.mechanism, None,
-                           f"{REQUIRES_LIVE}: refresh semantics for mechanism "
-                           f"{self.mechanism} are defined in the live phase")
+        """Re-export the session cookies from the live context, then prove the
+        refreshed jar still gets `url` (metadata probe). Cookie NAME sets are
+        compared for the detail; values are never compared or logged."""
+        if self.mechanism != "a":
+            return CheckResult("refresh", self.mechanism, None,
+                               f"{REQUIRES_LIVE}: refresh semantics for mechanism "
+                               f"{self.mechanism} are defined in the live phase")
+        if self.context is None:
+            return CheckResult("refresh", "a", None,
+                               f"{REQUIRES_LIVE}: no Playwright context")
+        before = self._jar_cookie_names()
+        sanitized = self.export_cookies()
+        after = {c["name"] for c in sanitized}
+        detail = f"{len(after)} cookies re-exported"
+        if before is not None:
+            gained, lost = sorted(after - before), sorted(before - after)
+            detail += f"; gained={gained or '[]'} lost={lost or '[]'}"
+        probe = self.metadata_check(url)
+        return CheckResult("refresh", "a", probe.ok,
+                           f"{detail}; probe with refreshed jar: {probe.detail}"[:500],
+                           http_status=probe.http_status,
+                           extra={"cookies": sanitized, **probe.extra})
 
     def _jar_cookie_names(self) -> Optional[set[str]]:
         if not self.jar_path.exists():
@@ -415,9 +435,35 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--url", required=True)
     parser.add_argument("--dest", default=None,
                         help="download destination (check=download only)")
+    parser.add_argument("--cdp-url", default="http://127.0.0.1:9222",
+                        help="operator's Chrome (CDP) for mechanism a export / c / refresh")
+    parser.add_argument("--export-cookies", action="store_true",
+                        help="mechanism a: refresh the cookie jar from the live Chrome first")
     args = parser.parse_args(argv[1:])
 
-    adapter = AuthAdapter(mechanism=args.mechanism)
+    needs_context = (args.mechanism == "c" or args.check == "refresh"
+                     or args.export_cookies)
+    pw = context = None
+    if needs_context:
+        try:
+            from playwright.sync_api import sync_playwright
+            pw = sync_playwright().start()
+            browser = pw.chromium.connect_over_cdp(args.cdp_url)
+            context = browser.contexts[0] if browser.contexts else None
+        except Exception as exc:  # no Chrome/CDP -> checks report requires-live
+            print(f"{REQUIRES_LIVE}: CDP connect failed: "
+                  f"{ytdlp_mod.scrub(str(exc))[:200]}", file=sys.stderr)
+    try:
+        return _run_cli(args, parser, context)
+    finally:
+        if pw is not None:
+            pw.stop()
+
+
+def _run_cli(args, parser, context) -> int:
+    adapter = AuthAdapter(mechanism=args.mechanism, context=context)
+    if args.export_cookies and args.mechanism == "a" and context is not None:
+        adapter.export_cookies()
     if args.check == "download":
         if not args.dest:
             parser.error("--dest is required for --check download")

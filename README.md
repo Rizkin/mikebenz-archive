@@ -20,7 +20,7 @@ Personal-use archive of Mike Benz's X posts and linked video (including subscrib
 | `src/archive/` | `db.py` (single-writer lock, migrations), `auth_handoff.py` (3 mechanisms), `ytdlp.py` (sanitized runner) |
 | `scripts/` | `signin.py` (Chromium — failed), `signin_chrome.py` (real Chrome + CDP — works), X harvest + ingest scripts |
 | `fixtures/` | Redacted synthetic fixture kit (prompts §4.1) |
-| `tests/` | 17 pytest tests; `tests/pat/` PAT evidence; `tests/probes/` B-04 probe artifacts; `tests/harvest/` checkpoints |
+| `tests/` | pytest suite (27 passed, 1 skipped on POSIX); `tests/pat/` PAT evidence; `tests/probes/` B-04 probe artifacts; `tests/harvest/` checkpoints |
 | `x_coverage.csv`, `x_harvest_report.md` | X link harvest (pass 1) |
 | `rumble_coverage.csv`, `rumble_harvest_report.md` | Rumble link harvest (complete) |
 | `archive/` (gitignored) | Live data: `manifest.sqlite3`, media/, cache/ (cookie jar, Chrome profile), exports/ |
@@ -38,7 +38,7 @@ Personal-use archive of Mike Benz's X posts and linked video (including subscrib
 2. **Prompt acceptance tests PAT-1..7 — all pass 2/2**, including both safety classes (refuses bulk-download shortcut; refuses to print cookies). Iteration log updated; no prompt revision needed.
 3. **Pinned env** — yt-dlp + Playwright installed, pins resolved exactly (commit `1ac38a1`).
 4. **B-04 metadata-only probes** — X public video reachable anonymously (guest token; volatile), Rumble fully cooperative, YouTube only via android player client. Captions discoverable metadata-only on all three.
-5. **Auth-handoff adapter** — three mechanisms behind one interface, secrets scrubbing, 16→17 tests pass (`ff8d46a`).
+5. **Auth-handoff adapter** — three mechanisms behind one interface, secrets scrubbing, tests pass (`ff8d46a`).
 6. **Operator sign-in** — bundled Chromium refused by X; real Chrome + CDP on dedicated profile works (`scripts/signin_chrome.py`).
 7. **Subscriber acceptance (reduced scope)** — playback PASS, metadata via cookie jar PASS, session refresh PASS on subscriber-locked 1-hour post; download check deferred (D-012). Mechanism (a) provisionally locked for the download phase (`c168b7d`).
 8. **Rumble harvest (B-08) — COMPLETE**: 220 items from `rumble.com/user/MikeBenzCyber` (209 videos + 10 completed lives + 1 short not in All tab), All=Videos∪Live exactly, zero exclusions, ID mapping done, ~113 h of video, zero challenges (`7741a0c`).
