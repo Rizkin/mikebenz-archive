@@ -1,0 +1,13 @@
+platform,media_id,category,outcome,kind,segments,caption_end_sec,error_class
+rumble,v4si31n,rumble_short_<10min,no_caption,,,,
+rumble,v6s6rpl,rumble_short_<10min,ok,auto,104,597.5,
+rumble,v4rwo7h,rumble_mid_10-60min,no_caption,,,,
+rumble,v700vwy,rumble_mid_10-60min,ok,auto,346,1795.6,
+rumble,v4806gh,rumble_long_>60min,no_caption,,,,
+rumble,v6v85si,rumble_long_>60min,ok,auto,711,3916.7,
+x,2111327789693739261,x_public_recent,no_caption,,,,
+x,2111319879391334720,x_public_recent,ok,manual,1,7.0,
+x,1838448979799085456,x_public_oldest_seen,ok,manual,1575,2511.2,
+x,1958403943371026714,x_public_oldest_seen,no_caption,,,,
+x,2110035008102506949,x_subscriber,ok,manual,4126,12146.9,
+x,2108992047227294058,x_subscriber,ok,manual,3381,10048.6,
