@@ -1,0 +1,4 @@
+platform,media_id,rc,seconds,bytes,mbps,ffprobe_dur,manifest_dur,height,est_bytes
+rumble,v4si31n,0,14.3,47848793,26.74,598.891000,598.0,360,
+rumble,v6s6rpl,0,14.8,15257317,8.26,602.000000,598.0,320,
+x,2111327789693739261,0,2.9,239087,0.66,12.283356,,270,
