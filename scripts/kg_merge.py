@@ -143,7 +143,9 @@ def main() -> None:
     conn = db.connect(DB)
     rows = conn.execute(
         "SELECT e.chunk_id, e.result_json, k.media_id, k.start_sec FROM kg_extractions e JOIN kg_chunks k ON k.id=e.chunk_id"
-        " WHERE e.status='ok' ORDER BY e.chunk_id").fetchall()
+        " WHERE e.status='ok' AND e.id = (SELECT e2.id FROM kg_extractions e2 WHERE e2.chunk_id=e.chunk_id AND e2.status='ok'"
+        "   ORDER BY (e2.provider='openai') DESC, e2.id LIMIT 1)"          # one result per chunk (pilot chunks have two)
+        " ORDER BY e.chunk_id").fetchall()
     ents = []        # (chunk_id, local_id, name, grp, type, desc, aliases, media_id)
     rels = []        # (chunk_id, media_id, t, src_local, tgt_local, type, evidence, conf)
     for cid, rj, mid, t0 in rows:
