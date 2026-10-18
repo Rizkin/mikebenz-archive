@@ -33,7 +33,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 from fetch_captions import parse_vtt  # noqa: E402
 from src.archive import guards  # noqa: E402
-from src.archive.db import WriterLock, connect  # noqa: E402
+from src.archive.db import WriterLock, WriterLockError, connect  # noqa: E402
 from src.archive.ytdlp import _binary, classify_error, engine_version, scrub  # noqa: E402
 
 DB = ROOT / "archive" / "manifest.sqlite3"
@@ -65,10 +65,10 @@ def priority(it: Item) -> tuple:
 
 def decide(it: Item, min_duration: float = MIN_DURATION) -> str:
     """Pure routing: 'probe' | 'skip_short' | 'captions' | 'asr'."""
+    if it.duration is not None and it.duration < min_duration:
+        return "skip_short"              # known short: no network call needed
     if it.duration is None or it.captions is None:
         return "probe"
-    if it.duration < min_duration:
-        return "skip_short"
     return "captions" if it.captions == "available" else "asr"
 
 
@@ -110,13 +110,39 @@ def plan_summary(items: list[Item]) -> str:
 # --- DB writes -------------------------------------------------------------
 
 def _write(fn):
-    with WriterLock(DB):
+    """Run fn in a transaction under the single-writer lock; wait for other workers."""
+    for attempt in range(600):                      # ~up to 5 min of contention
+        try:
+            lock = WriterLock(DB).acquire()
+            break
+        except WriterLockError:
+            time.sleep(random.uniform(0.2, 0.8))
+    else:
+        raise WriterLockError("writer lock busy for 5 min")
+    try:
         conn = connect(DB)
         try:
             with conn:
                 return fn(conn)
         finally:
             conn.close()
+    finally:
+        lock.release()
+
+
+GPU_LOCK = ROOT / "archive" / "gpu.lock"
+
+
+def gpu_transcribe(media: str, model: str, compute: str):
+    """One Whisper job at a time across all workers (4 GB VRAM)."""
+    import fcntl
+    import transcribe                              # re-execs once to expose the CUDA wheels
+    with open(GPU_LOCK, "a+b") as fh:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)    # blocking
+        try:
+            return transcribe.transcribe(media, model, compute), transcribe._version()
+        finally:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
 
 def record_probe(it: Item, info: dict | None, error: str | None) -> None:
@@ -218,14 +244,13 @@ def do_asr(it: Item, jar, model: str, compute: str):
     try:
         dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(media)],
                                    capture_output=True, text=True).stdout.strip())
-        import transcribe                        # re-execs once to expose the CUDA wheels
-        segs, info, _ = transcribe.transcribe(str(media), model, compute)
+        (segs, info, _), asr_version = gpu_transcribe(str(media), model, compute)
         if not segs:
             return "asr_no_speech"
         if abs(segs[-1][1] - dur) > max(0.1 * dur, 120) and segs[-1][1] < 0.8 * dur:
             print(f"    warn: transcript ends {segs[-1][1]:.0f}s of {dur:.0f}s", file=sys.stderr)
         store_transcript(it, "asr", segs, raw_path=None, engine="faster-whisper",
-                         engine_version_=transcribe._version(), model=model, compute=compute, lang=info.language)
+                         engine_version_=asr_version, model=model, compute=compute, lang=info.language)
         return None
     finally:
         media.unlink(missing_ok=True)            # transcripts only: do not keep media
@@ -238,6 +263,7 @@ def main() -> int:
     ap.add_argument("--platform", choices=["x", "rumble"])
     ap.add_argument("--subscriber-only", action="store_true")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--shard", help="i/N: this worker takes media_id %% N == i (parallel workers)")
     ap.add_argument("--model", default="medium")
     ap.add_argument("--compute", default="int8_float16")
     ap.add_argument("--dry-run", action="store_true", help="offline: print the plan only")
@@ -250,6 +276,9 @@ def main() -> int:
         items = [i for i in items if i.platform == a.platform]
     if a.subscriber_only:
         items = [i for i in items if i.subscriber]
+    if a.shard:
+        i, n = map(int, a.shard.split("/"))
+        items = [it for it in items if it.media_id % n == i]
     if a.limit:
         items = items[: a.limit]
     print(plan_summary(items))
