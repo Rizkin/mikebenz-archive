@@ -1,0 +1,13 @@
+category,platform,media_id,subscriber,authenticated_probe,probe_seconds,outcome,error_class,duration_sec,n_formats,heights,lowest_height,est_lowest_bytes,captions,live_status
+rumble_short_<10min,rumble,v4si31n,0,0,5.4,ok,,598,5,180|360|480|720|1080,180,891341,none,not_live
+rumble_short_<10min,rumble,v6s6rpl,0,0,5.5,ok,,598,8,192|320|640|854|1280|1920|2560|3840,320,15244366,en-auto,not_live
+rumble_mid_10-60min,rumble,v4rwo7h,0,0,4.7,ok,,1798,6,180|360|480|720|1080,180,2693291,none,not_live
+rumble_mid_10-60min,rumble,v700vwy,0,0,5.4,ok,,1795,7,180|192|360|480|720|1080,180,45795890,en-auto,not_live
+rumble_long_>60min,rumble,v4806gh,0,0,5.1,ok,,3644,7,180|360|480|720|1080,180,5459741,none,was_live
+rumble_long_>60min,rumble,v6v85si,0,0,6.4,ok,,3916,7,180|192|360|480|720|1080,180,99879242,en-auto,not_live
+x_public_recent,x,2111327789693739261,0,0,2.8,ok,,12.215,11,270|360|720|1080,270,230356,none,
+x_public_recent,x,2111319879391334720,0,0,1.8,ok,,20.458,9,320|540|720,320,284729,en,
+x_public_oldest_seen,x,1838448979799085456,0,0,2.6,ok,,2510.983,9,270|360|720,270,49976722,en,
+x_public_oldest_seen,x,1958403943371026714,0,0,3.6,ok,,,0,,,,none,
+x_subscriber,x,2110035008102506949,1,1,2.6,ok,,12149.013,11,270|360|720|1080,270,137672615,en,
+x_subscriber,x,2108992047227294058,1,1,2.2,ok,,10051.066,11,270|360|720|1080,270,114497974,en,
