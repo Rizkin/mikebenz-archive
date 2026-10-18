@@ -31,23 +31,48 @@ DB = ROOT / "archive" / "manifest.sqlite3"
 MODEL_DIR = ROOT / "archive" / "models"
 
 
-def decode(path: str):
+CHUNK_SEC = 20 * 60     # bounded memory: 4-6 h videos OOM-killed workers when decoded whole
+
+
+def decode(path: str, start: float = 0.0, length: float | None = None):
     """ffmpeg -> 16 kHz mono float32 (installed PyAV breaks faster-whisper's own decoder)."""
     import subprocess
 
     import numpy as np
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-vn", "-f", "f32le",
-                          "-ac", "1", "-ar", "16000", "-"], capture_output=True, check=True).stdout
+    cmd = ["ffmpeg", "-v", "error", "-ss", str(start)]
+    if length:
+        cmd += ["-t", str(length)]
+    raw = subprocess.run(cmd + ["-i", path, "-vn", "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
+                         capture_output=True, check=True).stdout
     return np.frombuffer(raw, dtype=np.float32)
 
 
+def _duration(path: str) -> float:
+    import subprocess
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                         capture_output=True, text=True).stdout.strip()
+    return float(out)
+
+
+class _Info:
+    def __init__(self, language: str, duration: float):
+        self.language, self.duration = language, duration
+
+
 def transcribe(audio: str, model: str, compute: str):
-    audio = decode(audio)
+    """Chunked ASR; returns (segments, info, wall_sec). Chunk cuts may clip one boundary word."""
+    total = _duration(audio)
     m = WhisperModel(model, device="cuda", compute_type=compute, download_root=str(MODEL_DIR))
     t0 = time.monotonic()
-    segs, info = m.transcribe(audio, language="en", vad_filter=True, beam_size=1)
-    out = [(s.start, s.end, s.text.strip()) for s in segs]
-    return out, info, time.monotonic() - t0
+    out, lang, start = [], "en", 0.0
+    while start < total:
+        samples = decode(audio, start, CHUNK_SEC)
+        if samples.size:
+            segs, info = m.transcribe(samples, language="en", vad_filter=True, beam_size=1)
+            lang = info.language
+            out += [(start + s.start, start + s.end, s.text.strip()) for s in segs]
+        start += CHUNK_SEC
+    return out, _Info(lang, total), time.monotonic() - t0
 
 
 def bench(audio: str) -> None:
