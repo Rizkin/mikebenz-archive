@@ -233,10 +233,47 @@ def do_captions(it: Item, jar):
     return None
 
 
+def cleanup_partials() -> int:
+    """Startup cleanup: delete leftovers in archive/partials that no live worker owns.
+
+    A worker holds an flock on <stem>.lock while it works on an item, so a file is
+    stale exactly when its lock can be taken (crashed/killed worker)."""
+    import fcntl
+    PART_DIR.mkdir(parents=True, exist_ok=True)
+    removed = 0
+    for f in sorted(PART_DIR.iterdir()):
+        if f.name == ".gitkeep" or f.suffix == ".lock":
+            continue
+        lock = PART_DIR / (f.name.split(".")[0] + ".lock")
+        with open(lock, "a+b") as fh:
+            try:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                continue                             # live worker owns it
+            f.unlink(missing_ok=True)
+            removed += 1
+    for lock in PART_DIR.glob("*.lock"):             # orphaned lock files
+        if not any(x.name.split(".")[0] == lock.stem for x in PART_DIR.iterdir() if x.suffix != ".lock"):
+            try:
+                with open(lock, "a+b") as fh:
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    lock.unlink()
+            except OSError:
+                pass
+    return removed
+
+
 def do_asr(it: Item, jar, model: str, compute: str):
+    import fcntl
     guards.check_admission(PART_DIR)
     PART_DIR.mkdir(parents=True, exist_ok=True)
     stem = PART_DIR / f"{it.platform}_{it.pid}"
+    with open(f"{stem}.lock", "a+b") as owner:          # mark this item as owned while we work
+        fcntl.flock(owner.fileno(), fcntl.LOCK_EX)
+        return _asr_locked(it, jar, model, compute, stem)
+
+
+def _asr_locked(it: Item, jar, model: str, compute: str, stem: Path):
     p, err = ytdlp(["-f", ASR_FORMAT, "-o", f"{stem}.%(ext)s"], it, jar, 3600)
     media = next(iter(sorted(PART_DIR.glob(stem.name + ".*"))), None)
     if err or not media or media.suffix == ".part":
@@ -286,6 +323,7 @@ def main() -> int:
         return 0
     if not a.manifest:
         guards.require_gate_b()
+    print(f"startup cleanup: removed {cleanup_partials()} stale partial file(s)", flush=True)
 
     tmp = Path(tempfile.mkdtemp(prefix="jar_"))
     jar = None
