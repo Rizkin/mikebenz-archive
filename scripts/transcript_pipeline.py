@@ -313,6 +313,7 @@ def main() -> int:
     ap.add_argument("--min-duration", type=float, default=MIN_DURATION)
     ap.add_argument("--platform", choices=["x", "rumble"])
     ap.add_argument("--subscriber-only", action="store_true")
+    ap.add_argument("--public-only", action="store_true", help="non-subscriber items only (anonymous requests, no cookies)")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--shard", help="i/N: this worker takes media_id %% N == i (parallel workers)")
     ap.add_argument("--asr", choices=["cloud", "local"], default="cloud",
@@ -332,6 +333,8 @@ def main() -> int:
         items = [i for i in items if i.platform == a.platform]
     if a.subscriber_only:
         items = [i for i in items if i.subscriber]
+    if a.public_only:
+        items = [i for i in items if not i.subscriber]
     if a.shard:
         i, n = map(int, a.shard.split("/"))
         items = [it for it in items if it.media_id % n == i]
