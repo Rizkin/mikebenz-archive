@@ -86,7 +86,7 @@ def load_items(conn, manifest: str | None) -> list[Item]:
     for mid, plat, pid, url, sub, dur, cap, fail in rows:
         if only is not None and (plat, pid) not in only:
             continue
-        if fail in ("no_video",):      # established non-video posts are never retried
+        if fail in ("no_video", "no_duration"):      # established non-video / no-duration media are never retried
             continue
         # 'unknown'/NULL caption info means we have not probed this item yet
         items.append(Item(mid, plat, pid, url, sub, dur, cap if cap in ("available", "none") else None))
