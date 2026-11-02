@@ -117,6 +117,8 @@ The transcript corpus is clustered by topic (shared knowledge-graph entities), t
 
 Scripts, in order: `scenario_cluster.py` → `scenario_extract.py` → `scenario_merge.py` → `scenario_unify.py` → `scenario_ruleset.py` → `scenario_analysis.py`. Output: `archive/exports/scenario_analysis.md` (cross-check report), `scenario_unified.yaml`, `scenario_ruleset.yaml`, `scenario_entity_ids.csv`.
 
+**Providers.** Extraction runs against the LiteLLM proxy (`http://127.0.0.1:4000`): `gpt-sol`, `gpt-luna` and `cc-minimax`. The subscription CLIs are used by the knowledge-graph pipeline only. `cc-sonnet` is deliberately excluded — it draws on the same pool as the operator's own Claude Code session.
+
 **Provider behaviour that shapes the run:** a Provider that safety-refuses a piece of work is never asked for it again (`provider_jobs.py` records the refusal and only lets the *other* Provider take over when every existing row is refused). Cluster 3 was refused by both Kimi and GLM. Sonnet (`claude -p`, no tools) succeeded on cluster 1 where both others failed. Rate limits release the job back to the queue rather than failing it.
 
 ## Hard rules (never relax)
