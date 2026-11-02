@@ -1,0 +1,13 @@
+# Composite entities that name several real-world things. Each is replaced by its components: a name that
+# already exists as an entity is reused, any other name becomes a new entity of the composite's group.
+splits:
+  - composite: Exxon / Chevron
+    into: [Exxon, Chevron]
+  - composite: Shell / BP
+    into: [Shell, BP]
+  - composite: Polymarket / Kalshi
+    into: [Polymarket, Kalshi]
+  - composite: Bitcoin / stablecoins
+    into: [Bitcoin, Stablecoins]
+  - composite: Hezbollah / Hamas / Palestinian Authority (Iran proxies)
+    into: [Hezbollah, Hamas, Palestinian Authority]

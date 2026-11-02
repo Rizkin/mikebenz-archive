@@ -1,0 +1,18 @@
+# Human-reviewed entity merges. First name in each group is the canonical entity; the rest keep their own
+# row in scenario_entity_ids.csv but map to the canonical id. Matched on exact entity name.
+merges:
+  - [Atlantic Council, Atlantic Council (DFRLab)]
+  - [Chemonics, "Chemonics (rendered 'Comonix')"]
+  - [Department of Justice, U.S. Department of Justice]
+  - [Fox News, Fox News (Jesse Watters program)]
+  - [Reform UK, Reform Party (UK)]
+  - [U.S. Congress, U.S. Congress (House and Senate)]
+  - [Vox, Vox (Spain)]
+  - [Foreign Agents Registration Act, Foreign Agents Registration Act (US)]
+  - [Epstein files, Epstein files scandal]
+  - [Inauguration of Organized Political Warfare (1948), Inauguration of Organized Political Warfare (1948 memo)]
+  - [Maidan Revolution (2014), Maidan Square revolution / 2014 Ukraine coup]
+  - [Golden Crescent, Golden Crescent heroin supply]
+  - [Darren Beattie, Darren J. Beattie]
+  - [Lula da Silva, Luiz Inacio Lula da Silva]
+  - [Sarah Rogers, Sarah B. Rogers]

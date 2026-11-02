@@ -1,0 +1,559 @@
+note: Hand-consolidated from the finished scenario passes. Members are cluster:original-id; provenance is computed
+  by scenario_ruleset.py.
+rules:
+- id: RUL-001
+  domain: Funding and influence
+  text: 'IF a funding channel for an influence apparatus is cut (US government grants, foreign media funding) THEN
+    a substitute appears within months: private philanthropy, or a foreign bloc that then takes control of the asset.
+    The apparatus survives.'
+  members:
+  - 5:RUL-0004
+  - 6:RUL-0008
+  - 7:RUL-0012
+  - 4:RUL-0012
+  feedback: dampening
+- id: RUL-002
+  domain: Funding and influence
+  text: IF civilian aid channels (State/USAID) are cut or bypassed THEN the activity migrates to CIA and Pentagon
+    accounts with less oversight and conditionality; scale shrinks (secrecy cost) but insider dealing grows.
+  members:
+  - 6:RUL-0011
+  - 7:RUL-0009
+  - 7:RUL-0002
+  - 4:RUL-0002
+  - 4:RUL-0013
+  feedback: mixed
+- id: RUL-003
+  domain: Funding and influence
+  text: IF one funder supplies most of a recipient's money THEN the recipient executes the funder's agenda, and
+    funded movement leaders answer mobilisation calls; hedge-fund/foundation donors profit from the policy they
+    fund.
+  members:
+  - 5:RUL-0001
+  - 7:RUL-0004
+  - 10:RUL-0006
+  - 4:RUL-0001
+  - 4:RUL-0006
+  feedback: reinforcing
+- id: RUL-004
+  domain: Funding and influence
+  text: IF an operation needs deniability THEN it runs through cutouts, aid/counter-narcotics/'research' cover and
+    no written presidential finding, so funding and legitimacy continue under scrutiny.
+  members:
+  - 8:RUL-0001
+  - 8:RUL-0002
+  - 10:RUL-0011
+  feedback: reinforcing
+- id: RUL-005
+  domain: Funding and influence
+  text: IF disclosure would expose network financing THEN both parties suppress it to protect the shared prize;
+    where an operation is disclosed anyway, its effectiveness falls.
+  members:
+  - 6:RUL-0002
+  - 8:RUL-0007
+  feedback: dampening
+- id: RUL-006
+  domain: Funding and influence
+  text: IF an oversight body blocks an operation THEN the sponsor escalates over its head and proceeds; IF nodes
+    distrust one another THEN they are rallied on a shared enemy, not mutual trust; IF cartel networks are paid
+    in product flow THEN they supply muscle and deniable logistics.
+  members:
+  - 8:RUL-0003
+  - 8:RUL-0006
+  - 8:RUL-0009
+  feedback: reinforcing
+- id: RUL-007
+  domain: Elections and legitimacy
+  text: IF a populist/anti-establishment party leads or wins, or an election approaches with uncontrolled platforms,
+    THEN the incumbent uses legal-administrative suppression (arrests, bans, designations, fines, licences, age-verification)
+    before and after the vote rather than accommodating.
+  members:
+  - 5:RUL-0003
+  - 6:RUL-0005
+  - 6:RUL-0013
+  - 9:RUL-0005
+  - 4:RUL-0003
+  - 4:RUL-0008
+  - 4:RUL-0014
+  feedback: reinforcing
+- id: RUL-008
+  domain: Elections and legitimacy
+  text: IF an election approaches THEN coalition leverage flips from institutions to voters; IF a candidate clearly
+    wins THEN the opposition plans street-mobilisation and certification-delay contingencies; IF a patron loses
+    domestic power THEN client governments and the apparatus reposition within 6-12 months.
+  members:
+  - 9:RUL-0006
+  - 10:RUL-0005
+  - 5:RUL-0008
+  feedback: reinforcing
+- id: RUL-009
+  domain: Elections and legitimacy
+  text: IF a state passes a foreign-funding transparency (foreign-agent) law THEN threatened NGOs mobilise mass
+    protest to stop it, the patron escalates from aid leverage to public shaming and talk of sanctions; if the law
+    holds, foreign influence capacity collapses (arrests, registration).
+  members:
+  - 9:RUL-0007
+  - 7:RUL-0005
+  - 6:RUL-0014
+  - 6:RUL-0001
+  feedback: reinforcing
+- id: RUL-010
+  domain: Elections and legitimacy
+  text: IF an EU member state adopts NGO-transparency law THEN it is struck as a treaty violation; IF the EU itself
+    flips the demand THEN it exposes that the principle was never the point.
+  members:
+  - 6:RUL-0003
+  - 6:RUL-0004
+  feedback: dampening
+- id: RUL-011
+  domain: Elections and legitimacy
+  text: IF a target government resists Western market/energy/climate terms, or a nationalist government (left or
+    right) controls strategic resources, THEN destabilisation pressure escalates through NGOs, youth funding and
+    opposition parties using the same toolkit.
+  members:
+  - 5:RUL-0002
+  - 6:RUL-0007
+  - 4:RUL-0005
+  feedback: reinforcing
+- id: RUL-012
+  domain: Regime change and protest
+  text: IF protests start over an authentic grievance THEN outside funders amplify rather than originate; 200-300
+    trained agitators can yield a 10,000-20,000 crowd, but only where real anger exists.
+  members:
+  - 5:RUL-0011
+  - 10:RUL-0003
+  feedback: reinforcing
+- id: RUL-013
+  domain: Regime change and protest
+  text: IF a colour revolution or coup succeeds THEN a technocratic interim takes power, signs the resisted deals
+    within 6-18 months, and day-one privatisation contracts flow to patron firms; the winning movement then fragments.
+  members:
+  - 5:RUL-0006
+  - 8:RUL-0008
+  - 10:RUL-0012
+  feedback: reinforcing
+- id: RUL-014
+  domain: Regime change and protest
+  text: IF a coup lacks military support THEN it fails regardless of foreign muscle; IF the patron arrests a trusted
+    anti-regime general THEN rebel assets freeze and loyalty fear spreads.
+  members:
+  - 8:RUL-0004
+  - 8:RUL-0005
+  feedback: dampening
+- id: RUL-015
+  domain: Regime change and protest
+  text: IF a crackdown on protests, or the killing of a leader, occurs THEN international sanctions/diplomatic predicates
+    are generated and the constituency's resistance hardens (religious permanence in the Iran case).
+  members:
+  - 10:RUL-0004
+  - 9:RUL-0011
+  feedback: reinforcing
+- id: RUL-016
+  domain: Economy and energy
+  text: IF a client state depends on cheap rival energy/fertiliser, or sanctions cut Europe off cheap pipeline gas,
+    THEN Western suppliers cannot compete on price and a protected high-margin market for US LNG is created through
+    political coercion.
+  members:
+  - 5:RUL-0005
+  - 6:RUL-0010
+  feedback: reinforcing
+- id: RUL-017
+  domain: Economy and energy
+  text: IF the US domestic oil price threatens $100 THEN the administration unsanctions adversary oil to cap the
+    price (war to price to peace pressure).
+  members:
+  - 9:RUL-0001
+  feedback: dampening
+- id: RUL-018
+  domain: Economy and energy
+  text: IF stablecoin volume grows THEN US Treasury demand rises and dollar dominance extends; a rival currency
+    capturing it would be criminalised.
+  members:
+  - 5:RUL-0009
+  feedback: reinforcing
+- id: RUL-019
+  domain: Economy and energy
+  text: IF a foreign regulator touches US platform assets THEN the US retaliates asymmetrically at about 3x (visa
+    revocations, company hits); IF one platform giant pays a settlement THEN litigation leverage extends to similarly
+    exposed peers.
+  members:
+  - 5:RUL-0010
+  - 5:RUL-0012
+  - 4:RUL-0010
+  feedback: dampening
+- id: RUL-020
+  domain: Economy and energy
+  text: IF a government backs a firm, or EU digital/resilience funds are unlocked, THEN aligned firms capture the
+    market regardless of merit.
+  members:
+  - 9:RUL-0009
+  - 6:RUL-0009
+  feedback: reinforcing
+- id: RUL-021
+  domain: Economy and energy
+  text: IF an investor is expropriated or cracked down on THEN capital flees, politics hardens and relations sour
+    for a decade or more.
+  members:
+  - 5:RUL-0007
+  feedback: reinforcing
+- id: RUL-022
+  domain: War and escalation
+  text: IF the US strikes Iranian leadership or energy infrastructure THEN Iran retaliates against named Gulf energy/water
+    facilities and US bases, linked to each Israeli act in Lebanon (reciprocal escalation loop).
+  members:
+  - 9:RUL-0004
+  - 7:RUL-0007
+  feedback: reinforcing
+- id: RUL-023
+  domain: War and escalation
+  text: IF brinksmanship reaches a public deadline THEN both sides' moves become forced (pre-programmed target lists);
+    IF war runs past 60 days THEN the War Powers vote becomes a domestic-pressure event.
+  members:
+  - 7:RUL-0008
+  - 7:RUL-0010
+  feedback: reinforcing
+- id: RUL-024
+  domain: War and escalation
+  text: IF regime change is achieved by decapitation THEN decades of propping (military, aid, institutions) are
+    needed to prevent mean reversion; IF an institution materially supports regime change THEN it is shielded from
+    accountability for other conduct.
+  members:
+  - 9:RUL-0003
+  - 9:RUL-0002
+  feedback: dampening
+- id: RUL-025
+  domain: War and escalation
+  text: IF a heads-of-state call has only two principals THEN leaks of its content plausibly originate from a principal
+    (self-leak as narrative weapon).
+  members:
+  - 7:RUL-0014
+  feedback: none
+- id: RUL-026
+  domain: Institutional lock-in
+  text: IF a provision rides a must-pass NDAA, or contracts are dispersed across districts, or integration is embedded
+    (data fusion, IP in programmes of record), THEN removal is practically impossible and district members defend
+    the program regardless of merit.
+  members:
+  - 7:RUL-0001
+  - 7:RUL-0003
+  - 7:RUL-0006
+  feedback: reinforcing
+- id: RUL-027
+  domain: Institutional lock-in
+  text: IF an administration governs only through top-down swings THEN no permanent institutional base survives
+    it; IF an agency is decapitated THEN its alumni network reconstitutes outside government within weeks.
+  members:
+  - 9:RUL-0010
+  - 10:RUL-0001
+  feedback: reinforcing
+- id: RUL-028
+  domain: Institutional lock-in
+  text: IF the administration creates an interagency task force THEN policy output multiplies (whole-of-society
+    effect).
+  members:
+  - 6:RUL-0012
+  feedback: reinforcing
+- id: RUL-029
+  domain: Domestic confrontation
+  text: IF communications move off official systems THEN records-law exposure attaches to participants; IF the government
+    reopens THEN full federal-records discovery of the network becomes possible.
+  members:
+  - 10:RUL-0002
+  - 10:RUL-0013
+  feedback: dampening
+- id: RUL-030
+  domain: Domestic confrontation
+  text: IF one bloc uses a legal tactic THEN the other mirrors it (alternate electors precedent); IF states defy
+    federal benefit directives THEN financial penalties and welfare shocks follow; a university hosting a coordination
+    centre exposes an institution-wide funding pause.
+  members:
+  - 10:RUL-0010
+  - 10:RUL-0007
+  - 10:RUL-0008
+  feedback: reinforcing
+- id: RUL-031
+  domain: Domestic confrontation
+  text: IF pre-commitments are secured across industry cells THEN a crisis can fuse them into a united front; IF
+    jury pools are trained in nullification THEN prosecutions of network members face acquittal risk.
+  members:
+  - 10:RUL-0014
+  - 10:RUL-0009
+  - 4:RUL-0009
+  feedback: mixed
+- id: RUL-032
+  domain: Narrative control
+  text: IF true information undermines a preferred narrative THEN it is classified as malinformation and flagged;
+    US-funded NGOs aligned with a governing party get its rivals censored under a 'disinformation' framing.
+  members:
+  - 8:RUL-0010
+  - 6:RUL-0006
+  - 4:RUL-0004
+  feedback: reinforcing
+- id: RUL-033
+  domain: Narrative control
+  text: IF an artist or speaker defies preferred war/health messaging THEN venue trade bodies and platforms close
+    distribution rather than argue; IF a mid-career professional shows promise and pliability THEN state-linked
+    mentor programmes recruit and shape them.
+  members:
+  - 9:RUL-0008
+  - 9:RUL-0012
+  feedback: reinforcing
+- id: RUL-034
+  domain: Elections and legitimacy
+  text: IF a state has constitutional neutrality THEN NATO accession needs a referendum and is effectively blocked.
+  members:
+  - 4:RUL-0007
+  feedback: dampening
+- id: RUL-035
+  domain: Economy and energy
+  text: IF sanctions target Russia THEN friendly third-country networks arbitrage around them (finance, oil), blunting
+    the sanctions.
+  members:
+  - 4:RUL-0011
+  feedback: dampening
+- id: RUL-036
+  domain: Elections and legitimacy
+  text: IF a candidate fits the patron's preferred identity profile THEN identity-based funding and media boost
+    her.
+  members:
+  - 4:RUL-0015
+  feedback: reinforcing
+- id: RUL-037
+  domain: Domestic confrontation
+  text: IF a digital ID/payment platform is deployed THEN financial, social and biometric data fuse for internal
+    threat detection.
+  members:
+  - 4:RUL-0016
+  feedback: reinforcing
+mechanics:
+- id: MCH-001
+  domain: Funding
+  text: 'Cutout funding and contracting: charities, trusts, 501c3 grantees and success-fee private contracts move
+    state or oligarch money to influence operations without attribution; donors pool billions alongside federal
+    grants and the donor-drafter cycle repeats.'
+  members:
+  - 5:MCH-0001
+  - 5:MCH-0002
+  - 7:MCH-0006
+  - 8:MCH-0001
+  - 9:MCH-0013
+  - 4:MCH-0008
+- id: MCH-002
+  domain: Funding
+  text: 'NGO grant pipeline: State/USAID/NED-family money, youth-engagement grants and capacity-building convert
+    budget into dormant, later-activatable civil-society capacity; back-channel liaison keeps assets directed and
+    foreign partners reinforce domestically.'
+  members:
+  - 6:MEC-pos0003
+  - 5:MCH-0003
+  - 10:MCH-0001
+  - 10:MCH-0002
+  - 10:MCH-0013
+  - 7:MCH-0013
+  - 6:MEC-pos0012
+  - 4:MCH-0001
+  - 4:MCH-0011
+  - 4:MCH-0021
+- id: MCH-003
+  domain: Funding
+  text: 'Embassy and MOU diplomacy: an embassy escort for NGO licensing opens closed media markets, draft legislation
+    is supplied and secret bilateral work plans embed priorities in partner policy.'
+  members:
+  - 7:MCH-0008
+  - 6:MEC-pos0004
+- id: MCH-004
+  domain: Funding
+  text: 'Conditionality: loans-for-reform (IMF/WB/EIB), EU funds withheld until reforms, and proposed NATO contribution
+    conditions.'
+  members:
+  - 5:MCH-0006
+  - 6:MEC-pos0006
+  - 6:MEC-pos0007
+  - 4:MCH-0002
+  - 4:MCH-0003
+- id: MCH-005
+  domain: Funding
+  text: 'Account choice: FMF versus Pentagon procurement decides the oversight regime for partner funding; NED appropriations
+    shield and NDAA must-pass cycle carry provisions to near-certain passage; NTIB accession grants industrial-base
+    parity.'
+  members:
+  - 7:MCH-0002
+  - 7:MCH-0001
+  - 9:MCH-0004
+  - 7:MCH-0003
+  - 4:MCH-0019
+- id: MCH-006
+  domain: Foreign-agent laws
+  text: Foreign-agent/transparency laws force registration of foreign-funded NGOs and media; absence lets operations
+    run freely, passage triggers early exposure and a rent-a-riot street response.
+  members:
+  - 5:MCH-0009
+  - 6:MEC-pos0002
+  - 9:MCH-0010
+  - 4:MCH-0010
+- id: MCH-007
+  domain: Platform control
+  text: 'Platform pressure regimes: DSA risk-assessment and revenue-proportional fines (feared growth $140M to $140B),
+    global takedown orders with daily fines, executive liability, age-verification/ID licensing.'
+  members:
+  - 5:MCH-0005
+  - 6:MEC-pos0001
+  - 9:MCH-0011
+  - 7:MCH-0007
+  - 6:MEC-pos0009
+  - 6:MEC-pos0011
+  - 5:MCH-0008
+  - 4:MCH-0016
+- id: MCH-008
+  domain: Platform control
+  text: 'Demonetisation and flagging: advertiser coalitions and inclusion/exclusion lists starve outlets; trained
+    journalists and NGOs flag content; doctrine expands from mis/dis to malinformation; disinformation works as
+    a standing casus belli for speech control.'
+  members:
+  - 5:MCH-0011
+  - 7:MCH-0009
+  - 8:MCH-0007
+  - 8:MCH-0008
+  - 6:MEC-pos0013
+- id: MCH-009
+  domain: Platform control
+  text: 'Election-cycle censorship tempo: censorship escalates ahead of votes; misinformation workshops seed censorship
+    norms in reporters and judges before a transition.'
+  members:
+  - 6:MEC-pos0008
+  - 5:MCH-0010
+- id: MCH-010
+  domain: Sanctions and economy
+  text: 'Sanctions regimes and toggles: Russia sanctions with nominal compliance and waivers; Iran isolation (lifting
+    is Iran''s core demand); Washington can unsanction adversary barrels to manage supply.'
+  members:
+  - 5:MCH-0004
+  - 7:MCH-0004
+  - 9:MCH-0003
+  - 4:MCH-0007
+  - 4:MCH-0009
+- id: MCH-011
+  domain: Sanctions and economy
+  text: 'Chokepoint leverage: Hormuz closure threats reprice global goods; the US must assemble escort and demining
+    or absorb the price; Gulf sovereign capital withdrawal is a further threat.'
+  members:
+  - 7:MCH-0011
+  - 9:MCH-0001
+  - 7:MCH-0012
+- id: MCH-012
+  domain: Sanctions and economy
+  text: 'Privatisation capture window: post-transition fire sales transfer state assets to connected bidders.'
+  members:
+  - 5:MCH-0013
+- id: MCH-013
+  domain: Timers
+  text: 'Hard timers: 48-hour ultimatum with automatic escalation, War Powers 60-day clock, midterm/2028 election
+    timers, certification day (6 Jan), SNAP payment cycle (1st/15th), election-timing leverage for installed interims.'
+  members:
+  - 9:MCH-0002
+  - 7:MCH-0005
+  - 9:MCH-0006
+  - 10:MCH-0006
+  - 10:MCH-0009
+  - 5:MCH-0007
+- id: MCH-014
+  domain: Timers
+  text: 'Truce timers and treaty-expiry: no basis in the sources (the pass says so); keep as an empty mechanic.'
+  members:
+  - 6:MEC-pos0010
+- id: MCH-015
+  domain: Covert operations
+  text: 'Secrecy toolkit: compartmentalised classification (TSSCI), deniability distance, immunity for silence,
+    limited-hangout statements, bipartisan gate for regime change and donor leverage on declassification.'
+  members:
+  - 8:MCH-0002
+  - 8:MCH-0011
+  - 8:MCH-0004
+  - 8:MCH-0005
+  - 8:MCH-0010
+  - 8:MCH-0012
+  - 6:MEC-pos0005
+  - 4:MCH-0022
+  - 4:MCH-0013
+- id: MCH-016
+  domain: Covert operations
+  text: 'Regime-change playbook: aid-budget spike as signal, counter-narcotics cover, prize splitting among allies,
+    bounty lever, Perkins escalation ladder, stabilisation period without elections, Starlink counter-censorship
+    smuggling.'
+  members:
+  - 8:MCH-0006
+  - 8:MCH-0003
+  - 8:MCH-0013
+  - 8:MCH-0009
+  - 9:MCH-0014
+  - 9:MCH-0008
+  - 9:MCH-0009
+  - 5:MCH-0012
+- id: MCH-017
+  domain: Covert operations
+  text: 'Political-capital triage and revolving door: the White House picks foreign-operation protection over domestic
+    reform; officials rotate into donor-class firms; honours markers bind executives; six-month dual-role muzzle;
+    war-powers norm drift.'
+  members:
+  - 9:MCH-0005
+  - 8:MCH-0014
+  - 9:MCH-0016
+  - 9:MCH-0007
+  - 9:MCH-0015
+- id: MCH-018
+  domain: Covert operations
+  text: 'Plant pipeline and detection: embassy vetting, cohort selection, mentor programme and distribution gate
+    for aligned artists; audiences detect it from velocity anomalies.'
+  members:
+  - 9:MCH-0012
+  - 9:MCH-0017
+- id: MCH-019
+  domain: Domestic levers
+  text: 'Executive and judicial levers: Guard federalisation/Insurrection Act, injunction war, blanket pardons,
+    jury-nullification training, compact funding conditions, research-cover branding.'
+  members:
+  - 10:MCH-0007
+  - 10:MCH-0008
+  - 10:MCH-0014
+  - 10:MCH-0011
+  - 10:MCH-0005
+  - 10:MCH-0012
+  - 4:MCH-0014
+- id: MCH-020
+  domain: Domestic levers
+  text: 'Records and communications: Signal evacuation of official business, Federal Records Act exposure, grant-freeze
+    decapitation turning paid ecosystems into volunteers.'
+  members:
+  - 10:MCH-0003
+  - 10:MCH-0004
+  - 10:MCH-0010
+- id: MCH-021
+  domain: Markets
+  text: Prediction-market sentiment (Polymarket/Kalshi) as war-outcome and approval proxy.
+  members:
+  - 7:MCH-0010
+- id: MCH-022
+  domain: Elections
+  text: 'Electoral levers: party bans and eligibility stripping, election annulment on interference claims, term
+    expiry without election, diaspora vote logistics and subsidised-goods patronage networks.'
+  members:
+  - 4:MCH-0005
+  - 4:MCH-0006
+  - 4:MCH-0020
+  - 4:MCH-0018
+  - 4:MCH-0017
+- id: MCH-023
+  domain: Elections
+  text: 'Constitutional neutrality gate: NATO membership blocked absent a referendum.'
+  members:
+  - 4:MCH-0004
+- id: MCH-024
+  domain: Covert operations
+  text: 'Confession extraction by deception: false-flag calls elicit admissions from officials.'
+  members:
+  - 4:MCH-0012
+- id: MCH-025
+  domain: Domestic levers
+  text: Digital ID and payment rails fuse identity, social, biometric and financial data and take transaction cuts.
+  members:
+  - 4:MCH-0015

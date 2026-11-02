@@ -8,6 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PROMPT_PATH = ROOT / "prompts" / "kg_extract.md"
 PLACEHOLDER = "[PASTE CHUNK HERE]"
+SCENARIO_PROMPT_PATH = ROOT / "prompts" / "scenario_extract.md"
+SCENARIO_PLACEHOLDER = "[PASTE TRANSCRIPTS HERE]"
 
 TARGET_WORDS = 1400        # ~1.9k tokens
 OVERLAP_WORDS = 150        # context carried between neighbouring chunks
@@ -53,6 +55,12 @@ def build_prompt(chunk_text: str, source: str, start_sec: float, end_sec: float)
     return PROMPT_PATH.read_text(encoding="utf-8").replace(PLACEHOLDER, body)
 
 
+def build_scenario_prompt(transcripts: list[tuple[str, str, str]]) -> str:
+    """transcripts: [(label 'T1', 'source | date | speakers' header, full text)] in prompt order."""
+    body = "\n\n".join(f"=== {tid}: {header} ===\n{text}" for tid, header, text in transcripts)
+    return SCENARIO_PROMPT_PATH.read_text(encoding="utf-8").replace(SCENARIO_PLACEHOLDER, body)
+
+
 def extract_json(text: str) -> dict | None:
     """Last JSON object in text that looks like an extraction (tolerates prose / code fences)."""
     dec, best = json.JSONDecoder(), None
@@ -87,3 +95,58 @@ def validate(obj: dict) -> tuple[dict, int]:
         else:
             dropped += 1
     return {"entities": clean_e, "relationships": clean_r, "summary": str(obj.get("summary", ""))}, dropped
+
+
+def parse_scenario_yaml(text: str) -> tuple[dict, int]:
+    """Parse a scenario reply; a part with bad syntax is retried by sub-key, then record by record.
+
+    Returns (doc, n_dropped_records). Records that cannot be parsed are dropped, never repaired.
+    """
+    import yaml
+    text = re.sub(r"^[^\n]*Designer Notes.*?(?=^[a-z_]+:\s*$|\Z)", "", text, flags=re.M | re.S).strip().removeprefix("```yaml").removesuffix("```").strip()
+    dropped = 0
+    # continuation replies add chatter and fences between parts; column-0 prose is never YAML in this format
+    text = "\n".join(l for l in text.splitlines()
+                     if not l.lstrip().startswith("```") and (not l[:1].strip() or re.match(r"[A-Za-z_]+:|#|- ", l)))
+
+    def merge_part(old, new):
+        if isinstance(old, dict) and isinstance(new, dict):
+            return {**old, **{k: merge_part(old[k], v) if k in old else v for k, v in new.items()}}
+        if isinstance(old, list) and isinstance(new, list):
+            return old + new
+        return new if new is not None else old
+
+    def records(chunk: str) -> list:
+        nonlocal dropped
+        out = []
+        for rec in re.split(r"^(?=\s{0,8}- )", chunk, flags=re.M)[1:]:
+            try:
+                out.extend(yaml.safe_load("x:\n" + rec)["x"] or [])
+            except (yaml.YAMLError, TypeError, KeyError):
+                dropped += 1
+        return out
+
+    def section(chunk: str):
+        try:
+            return yaml.safe_load("x:\n" + "\n".join("  " + l for l in chunk.splitlines()))["x"]
+        except yaml.YAMLError:
+            pass
+        subs = re.split(r"^(?=  [A-Za-z_]+:\s*$)", chunk, flags=re.M)
+        if len(subs) > 2:
+            return {k: v for sub in subs if sub.strip() for k, v in [(sub.split(":", 1)[0].strip(), section_body(sub))]}
+        return records(chunk)
+
+    def section_body(sub: str):
+        body = sub.split("\n", 1)[1] if "\n" in sub else ""
+        try:
+            return yaml.safe_load("x:\n" + body)["x"]
+        except yaml.YAMLError:
+            return records(body)
+
+    doc: dict = {}
+    for sec in re.split(r"^(?=[a-z_]+:\s*$)", text, flags=re.M):
+        if sec.strip():
+            key, body = sec.split(":", 1)[0].strip(), sec.split("\n", 1)[1] if "\n" in sec else ""
+            val = section(body) if body.strip() else None
+            doc[key] = merge_part(doc[key], val) if key in doc else val       # a section re-sent by a continuation call
+    return doc, dropped

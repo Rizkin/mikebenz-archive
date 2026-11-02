@@ -9,6 +9,7 @@ dependencies = [
     "faster-whisper>=1.2.1",
     "nvidia-cublas-cu12>=12.9.2.10",
     "nvidia-cudnn-cu12==9.*",
+    "pyyaml>=6",
 ]
 
 [project.optional-dependencies]
