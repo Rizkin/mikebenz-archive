@@ -45,4 +45,4 @@ Status values: pending | in_progress | blocked | done. Owner: lead or A1–A9 ro
 | ID | Task | Owner | Status | Deliverable |
 |---|---|---|---|---|
 | M2-01 | Entities | A6 | done | knowledge graph merged: 17,393 entities / 37,499 edges; `archive/exports/kg/` (entities.csv, relationships.csv, graph.html) |
-| M2-02 | Claims/relations + Gate G timing | A7 | in progress | scenario pipeline: 51 clusters, 8 passes done; `archive/exports/scenario_analysis.md` |
+| M2-02 | Claims/relations + Gate G timing | A7 | in progress | scenario pipeline: 51 clusters, 8 passes done; 43 clusters remaining (2, 3, 11-51) on the proxy models; `archive/exports/scenario_analysis.md` |
