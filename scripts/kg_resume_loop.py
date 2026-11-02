@@ -20,7 +20,10 @@ from src.archive import provider_jobs as pj  # noqa: E402
 
 DB = ROOT / "archive" / "manifest.sqlite3"
 INTERVAL = 600
-PROVIDERS = {name: [p.wrapper] for name, p in pj.PROVIDERS.items() if name != "sonnet"}   # Claude is a manual fallback only
+# Only the CLI providers can be probed for quota this way; the proxy models are not probed here.
+# Claude (sonnet) is a manual fallback only.
+PROVIDERS = {name: [p.wrapper] for name, p in pj.PROVIDERS.items()
+             if isinstance(p, pj.CliProvider) and name != "sonnet"}
 THREADS = {"kimi": "6", "glm": "4"}
 PROBE = "Reply with exactly the word: ok. Do not use any tools."
 
