@@ -6,20 +6,22 @@ Plan: execution plan as amended by `Mike_Benz_Archive_Execution_Plan_Analysis_v2
 
 ## Current phase
 
-**Phase B — discovery (parked 2026-10-15).** Link harvests done: Rumble complete (220 items), X pass 1 done (1,152 posts), X pass 2 pending. **Zero downloads.** Order: harvest → pilot manifest → Gate B (operator go = `GATE_B_APPROVED` marker file) → downloads. See README "Pending / how to resume".
+**M2 — transcript intelligence (active 2026-11-02).** Discovery, Gate B and the transcript run are done: 837 media items discovered, 255 transcripts produced, ~384k segments. The knowledge graph is merged (17,393 entities / 37,499 edges) and exported to CSV + a self-contained HTML viewer. The current workstream is the **scenario pipeline**: 51 topic clusters built from the transcripts, each given one model "pass" that extracts a YAML dossier (entities, rules, mechanics, decisions, stats, events). 8 clusters have a finished pass; the rest are queued.
+
+Order: harvest → pilot manifest → Gate B (operator go = `GATE_B_APPROVED`) → transcripts → knowledge graph → scenario passes. See README "Pending / how to resume".
 
 ## Milestone structure (v2 amendment D)
 
 | Milestone | Scope | Status |
 |---|---|---|
-| M1 — Reliable archive | Discovery, auth, downloads, captions/ASR, basic transcript QA, archive exports, recovery, backups, manual updates | In progress (discovery; downloads blocked on Gate B) |
-| M2 — Transcript intelligence | Entities, concepts, claims, relations, evidence checks, analysis reports | Committed; blocked on M1 |
+| M1 — Reliable archive | Discovery, auth, downloads, captions/ASR, basic transcript QA, archive exports, recovery, backups, manual updates | Largely done: discovery, Gate B, transcript run complete. Remainder: A3 identity/dedup, A5 transcription benchmarks, A8 reports, A9 QA suite |
+| M2 — Transcript intelligence | Entities, concepts, claims, relations, evidence checks, analysis reports | **Active.** Knowledge graph merged and exported; scenario passes in progress (8 of 51 clusters) |
 | M3 — Optional enhancements | Automated diarization, later RAG | Optional; blocked on measurements |
 
 ## Gates
 
-- **Gate B** — access/storage gate: STOP after Phase B pilot. Deliver `ACCESS_GATE.md` (versions, tested URLs, real storage estimate, throughput, blockers). No historical batch before operator go.
-- **Gate G** — analysis runtime gate: measured end-to-end seconds per transcript window; explicit projection of remaining corpus. No full-analysis batch before this.
+- **Gate B** — access/storage gate: **PASSED 2026-10-18** (`ACCESS_GATE.md`, operator go in `GATE_B_APPROVED`). Unblocked the transcript run.
+- **Gate G** — analysis runtime gate: measured end-to-end seconds per transcript window; explicit projection of remaining corpus. **Effectively passed** by the measured transcript run (2026-10-18) and the KG/scenario passes; kept as a standing rule for any new bulk analysis.
 
 ## Non-negotiables (from coordinator prompt)
 
@@ -37,7 +39,7 @@ Plan: execution plan as amended by `Mike_Benz_Archive_Execution_Plan_Analysis_v2
 
 ## Contract / schema version
 
-- Manifest schema: v1 (see `db/migrations/`).
+- Manifest schema: v4 (see `db/migrations/`). v2/v3 added the knowledge graph; v4 added the scenario tables (`scenario_clusters`, `scenario_passes`).
 
 ## Operator inputs received (2026-10-14)
 
@@ -53,3 +55,12 @@ Plan: execution plan as amended by `Mike_Benz_Archive_Execution_Plan_Analysis_v2
 - Auth-handoff adapter: built; mechanism (a) (Chrome over CDP + cookie jar) is the one used; its live acceptance checks still need a re-run (refresh check was fixed to probe with the refreshed jar).
 - **Rumble seed confirmed by operator (2026-10-14):** the `MikeBenzCyber` Rumble channel is the intended seed page.
 - Next operator action: sign into the dedicated browser profile and resolve all challenges (will be requested explicitly when the adapter is ready).
+
+## Since Phase B — history
+
+- **Discovery closed (2026-10-18):** X harvest passes 1–2 reached 1,785 posts; Rumble complete at 220 items. 837 media items discovered (220 Rumble, 617 X).
+- **Gate B passed (2026-10-18):** `ACCESS_GATE.md` + `GATE_B_APPROVED`. Unblocked the download/transcript phase.
+- **Transcript run (2026-10-18):** all videos ≥ 15 min transcribed — 255 active transcripts (~384k segments), ~417 h of audio. Media deleted after the transcript is stored; the archive keeps transcripts, not video.
+- **Knowledge graph (2026-10-18):** 2,419 chunks extracted by model, merged into 17,393 entities / 37,499 edges. Exported to `archive/exports/kg/` (entities.csv, relationships.csv, graph.html).
+- **Scenario pipeline (2026-11-01 →):** 51 topic clusters built from the transcripts; model passes extract a YAML dossier per cluster, then a conservative merge, a cross-cluster unification, a hand-curated rule set and an analysis report. 8 clusters have a finished pass; the rest are queued. See `archive/exports/scenario_analysis.md` for the current cross-check.
+- **Provider strategy changed (2026-10-18):** extraction now runs on Kimi + GLM only (OpenAI removed); `scripts/kg_resume_loop.py` drives it unattended.

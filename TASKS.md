@@ -22,27 +22,27 @@ Status values: pending | in_progress | blocked | done. Owner: lead or A1–A9 ro
 | B-01/02/03 | Auth-handoff adapter (a/b/c) | lead | built; playback+metadata checks running; download check deferred to download phase | `ACCESS_ACCEPTANCE.md` |
 | B-04 | Metadata-only public probes | lead | done | `tests/probes/B-04_probes.md` |
 | B-08 | **Rumble link harvest (PRIORITY, metadata-only)** | A2 | done | `rumble_coverage.csv` — 220 items, All=Videos∪Live exactly, zero exclusions, commit 7741a0c |
-| B-09 | X link harvest via live session (listing-first, no downloads) | A1 | pass 1 done (1,152 posts, 401 video posts, 0 challenges, commit 521b92f); pass 2 PARKED (API quota window), not running | `x_coverage.csv` + six metrics; windows: Posts→2026-02-10, Replies→2026-05-02, Media→2025-11-15 so far |
-| B-05 | 12-item pilot — REDEFINED: manifest rows only, no media downloads | A4 | pending | pilot manifest, unavailable categories marked untested |
-| B-06 | Discovery metrics measurement (6 metrics) | A1 | pending | metrics table |
-| B-10 | Download phase (LOWEST quality `wv*+wa/w`, per D-011) — starts only after links harvested + operator go | A4 | pending | verified assets + storage ledger |
-| B-07 | Gate B report | lead | pending | `ACCESS_GATE.md` — **STOP for operator go** |
+| B-09 | X link harvest via live session (listing-first, no downloads) | A1 | passes 1–2 done (1,785 posts, 401 video posts, 0 challenges); pass 3+ pending | `x_coverage.csv` + six metrics; windows: Posts→2026-02-10, Replies→2026-05-02, Media→2025-11-15 so far |
+| B-05 | 12-item pilot — REDEFINED: manifest rows only, no media downloads | A4 | done | pilot manifest built (pilot_manifest.csv); categories marked untested |
+| B-06 | Discovery metrics measurement (6 metrics) | A1 | done | metrics table (x_harvest_report.md, rumble_harvest_report.md) |
+| B-10 | Download phase (LOWEST quality `wv*+wa/w`, per D-011) — starts only after links harvested + operator go | A4 | done (transcript run 2026-10-18) | media deleted after transcript stored; storage ledger |
+| B-07 | Gate B report | lead | done (2026-10-18) | `ACCESS_GATE.md` + `GATE_B_APPROVED` |
 
 ## Milestone 1 remainder (post-Gate B)
 
 | ID | Task | Owner | Status | Deliverable |
 |---|---|---|---|---|
-| M1-01 | X discovery collector (listing-first) | A1 | pending | `x_coverage.csv` + metrics |
-| M1-02 | Rumble coverage | A2 | pending | `rumble_coverage.csv` |
+| M1-01 | X discovery collector (listing-first) | A1 | done (passes 1–2) | `x_coverage.csv` + metrics |
+| M1-02 | Rumble coverage | A2 | done | `rumble_coverage.csv` |
 | M1-03 | Identity/dedup | A3 | pending | dedup decisions + ambiguity queue |
-| M1-04 | Media pipeline, admission control (`src/archive/guards.py`), lowest quality `wv*+wa/w` (D-011) | A4 | pending | verified assets + storage ledger |
+| M1-04 | Media pipeline, admission control (`src/archive/guards.py`), lowest quality `wv*+wa/w` (D-011) | A4 | done (transcript run) | verified assets + storage ledger |
 | M1-05 | Transcription benchmarks + QA | A5 | pending | benchmark table + quality flags |
 | M1-06 | Archive reports | A8 | pending | `INDEX.md`, `COVERAGE.md` |
 | M1-07 | QA adversarial suite | A9 | pending | acceptance evidence per case |
 
-## Milestone 2 (committed, blocked on M1)
+## Milestone 2 (active)
 
 | ID | Task | Owner | Status | Deliverable |
 |---|---|---|---|---|
-| M2-01 | Entities | A6 | pending | mention/entity exports + evidence links |
-| M2-02 | Claims/relations + Gate G timing | A7 | pending | exports + measured timing |
+| M2-01 | Entities | A6 | done | knowledge graph merged: 17,393 entities / 37,499 edges; `archive/exports/kg/` (entities.csv, relationships.csv, graph.html) |
+| M2-02 | Claims/relations + Gate G timing | A7 | in progress | scenario pipeline: 51 clusters, 8 passes done; `archive/exports/scenario_analysis.md` |
