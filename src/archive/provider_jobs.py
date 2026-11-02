@@ -114,11 +114,15 @@ class ProxyProvider:
     The prompt travels in the JSON body, so `via_file` is irrelevant here. Uses the OpenAI-style
     /v1/chat/completions endpoint: it is the one the proxy serves every backend uniformly, and it
     returns plain text, so no response-shape translation is needed.
+
+    max_tokens must cover a whole scenario register: finished passes in this archive run to 248k
+    characters (~60k tokens), so a small cap would truncate every pass and the continuation
+    mechanism would have to stitch them back together.
     """
     name: str
     model: str
     url: str = "http://127.0.0.1:4000/v1/chat/completions"
-    max_tokens: int = 16384
+    max_tokens: int = 65536
 
     def call(self, prompt: str, *, timeout: int, via_file: bool) -> str:
         del via_file                       # the prompt is in the body; no argv limit applies
