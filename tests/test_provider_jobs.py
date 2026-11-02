@@ -1,3 +1,5 @@
+import io
+import json
 import sqlite3
 
 import pytest
@@ -152,3 +154,96 @@ def test_cli_provider_classifies_replies():
         kimi._reply(P("", "continue now, purchase extra usage or upgrade your plan: ...?tab=quota", rc=1))
     with pytest.raises(RuntimeError):
         glm._reply(P("not json", rc=1))
+
+
+# --- proxy provider ---------------------------------------------------------------
+
+class FakeHTTP:
+    """Stands in for urllib's HTTPError: .read() gives the response body."""
+
+    def __init__(self, code, body):
+        self.code, self.body = code, body
+
+    def read(self, *_a):
+        return self.body.encode()
+
+    def close(self):
+        pass
+
+
+def _proxy(monkeypatch, reply=None, http_error=None, payload=None):
+    """A ProxyProvider whose urlopen is replaced; returns the provider and captures the request."""
+    seen = {}
+
+    def fake_urlopen(request, timeout=None):
+        seen["body"] = json.loads(request.data.decode())
+        seen["headers"] = request.headers
+        if http_error:
+            raise http_error
+        body = payload if payload is not None else {"choices": [{"message": {"content": reply},
+                                                                 "finish_reason": "stop"}]}
+        return io.BytesIO(json.dumps(body).encode())
+
+    monkeypatch.setattr(pj.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setenv("LITELLM_MASTER_KEY", "test-key")
+    return pj.PROVIDERS["gpt-sol"], seen
+
+
+def test_proxy_provider_posts_the_prompt_and_returns_the_text(monkeypatch):
+    provider, seen = _proxy(monkeypatch, reply="meta:\n  extraction_complete: true\n")
+    assert provider.call("the prompt", timeout=5, via_file=False) == "meta:\n  extraction_complete: true\n"
+    assert seen["body"]["model"] == "gpt-sol"
+    assert seen["body"]["messages"] == [{"role": "user", "content": "the prompt"}]
+    assert seen["body"]["max_tokens"] == provider.max_tokens
+
+
+def test_proxy_provider_sends_the_prompt_in_the_body_not_a_file(monkeypatch):
+    provider, seen = _proxy(monkeypatch, reply="ok")
+    provider.call("x" * 100000, timeout=5, via_file=True)      # via_file is irrelevant over HTTP
+    assert len(seen["body"]["messages"][0]["content"]) == 100000
+
+
+def test_proxy_provider_classifies_http_errors(monkeypatch):
+    import urllib.error
+    provider, _ = _proxy(monkeypatch, http_error=urllib.error.HTTPError(
+        "u", 429, "Too Many Requests", {}, FakeHTTP(429, "rate limit exceeded")))
+    with pytest.raises(ProviderRetryable):
+        provider.call("p", timeout=5, via_file=False)
+
+    provider, _ = _proxy(monkeypatch, http_error=urllib.error.HTTPError(
+        "u", 500, "Server Error", {}, FakeHTTP(500, "internal error")))
+    with pytest.raises(ProviderRetryable):
+        provider.call("p", timeout=5, via_file=False)
+
+    provider, _ = _proxy(monkeypatch, http_error=urllib.error.HTTPError(
+        "u", 400, "Bad Request", {}, FakeHTTP(400, "[1301] unsafe or sensitive content")))
+    with pytest.raises(ProviderRefused):
+        provider.call("p", timeout=5, via_file=False)
+
+    provider, _ = _proxy(monkeypatch, http_error=urllib.error.HTTPError(
+        "u", 401, "Unauthorized", {}, FakeHTTP(401, "invalid api key")))
+    with pytest.raises(RuntimeError):
+        provider.call("p", timeout=5, via_file=False)
+
+
+def test_proxy_provider_detects_a_refusal_and_an_empty_reply(monkeypatch):
+    provider, _ = _proxy(monkeypatch, reply="Provider safety policy blocked the response.")
+    with pytest.raises(ProviderRefused):
+        provider.call("p", timeout=5, via_file=False)
+
+    provider, _ = _proxy(monkeypatch, reply="")
+    with pytest.raises(RuntimeError):
+        provider.call("p", timeout=5, via_file=False)
+
+
+def test_proxy_provider_does_not_mistake_a_long_yaml_reply_for_a_refusal(monkeypatch):
+    """A section that merely quotes a policy must not be read as the model refusing."""
+    reply = "meta:\n  extraction_complete: true\nnotes:\n  - 'the content policy was discussed'\n" + "x" * 2000
+    provider, _ = _proxy(monkeypatch, reply=reply)
+    assert provider.call("p", timeout=5, via_file=False) == reply
+
+
+def test_proxy_provider_requires_the_api_key(monkeypatch):
+    monkeypatch.delenv("LITELLM_MASTER_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="LITELLM_MASTER_KEY"):
+        pj.PROVIDERS["gpt-sol"].call("p", timeout=5, via_file=False)

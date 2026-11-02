@@ -12,10 +12,14 @@ is refused.
 from __future__ import annotations
 
 import json
+import os
 import re
+import socket
 import subprocess
 import tempfile
 import time
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -25,7 +29,8 @@ from . import db
 
 REFUSED_PREFIX = "SAFETY_BLOCKED"
 KIMI_REFUSAL = "Provider safety policy blocked the response"
-GLM_REFUSAL_RE = re.compile(r"safety polic|content[ _]polic|content[ _]filter|unsafe or sensitive content|\[1301\]", re.I)
+SAFETY_REFUSAL_RE = re.compile(r"safety polic|content[ _]polic|content[ _]filter|unsafe or sensitive content|\[1301\]", re.I)
+GLM_REFUSAL_RE = SAFETY_REFUSAL_RE          # kept for existing callers
 RATE_LIMIT_RE = re.compile(r"\b429\b|rate.?limit|too many requests|quota|purchase extra usage|hit your .{0,12}limit", re.I)
 FILE_INSTRUCTION = ("Read the file prompt.md in the current directory and carry out the task in it exactly. "
                     "Read only that one file; use no other tools.")
@@ -95,17 +100,84 @@ class CliProvider:
         return out["result"]
 
     def _raise(self, msg: str):
-        if GLM_REFUSAL_RE.search(msg):
+        if SAFETY_REFUSAL_RE.search(msg):
             raise ProviderRefused(msg)
         if RATE_LIMIT_RE.search(msg):
             raise ProviderRetryable(msg)
         raise RuntimeError(msg)
 
 
+@dataclass(frozen=True)
+class ProxyProvider:
+    """A model served by the LiteLLM proxy (http://127.0.0.1:4000).
+
+    The prompt travels in the JSON body, so `via_file` is irrelevant here. Uses the OpenAI-style
+    /v1/chat/completions endpoint: it is the one the proxy serves every backend uniformly, and it
+    returns plain text, so no response-shape translation is needed.
+    """
+    name: str
+    model: str
+    url: str = "http://127.0.0.1:4000/v1/chat/completions"
+    max_tokens: int = 16384
+
+    def call(self, prompt: str, *, timeout: int, via_file: bool) -> str:
+        del via_file                       # the prompt is in the body; no argv limit applies
+        key = os.environ.get("LITELLM_MASTER_KEY")
+        if not key:
+            raise RuntimeError("LITELLM_MASTER_KEY is unset; cannot call the LiteLLM proxy")
+        body = json.dumps({
+            "model": self.model,
+            "max_tokens": self.max_tokens,
+            "messages": [{"role": "user", "content": prompt}],
+        }, ensure_ascii=False).encode("utf-8")
+        request = urllib.request.Request(
+            self.url, data=body, method="POST",
+            headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                payload = response.read()
+        except urllib.error.HTTPError as ex:
+            detail = ex.read(65536).decode("utf-8", errors="replace")
+            message = f"{self.name} HTTP {ex.code}: {detail[:500]}"
+            if ex.code in (408, 409, 429) or ex.code >= 500:
+                raise ProviderRetryable(message) from ex
+            if SAFETY_REFUSAL_RE.search(detail):
+                raise ProviderRefused(message) from ex
+            if RATE_LIMIT_RE.search(detail):
+                raise ProviderRetryable(message) from ex
+            raise RuntimeError(message) from ex
+        except (urllib.error.URLError, TimeoutError, socket.timeout) as ex:
+            raise ProviderRetryable(f"{self.name} proxy transport error: {ex}") from ex
+        try:
+            result = json.loads(payload)
+            choice = result["choices"][0]
+            message = choice["message"]
+            reply = message["content"]
+        except (ValueError, TypeError, KeyError, IndexError) as ex:
+            raise RuntimeError(f"{self.name} malformed proxy response: {payload[:300]!r}") from ex
+        if message.get("refusal") or choice.get("finish_reason") == "content_filter":
+            raise ProviderRefused(f"{self.name} refused the response")
+        if not isinstance(reply, str) or not reply.strip():
+            raise RuntimeError(f"{self.name} returned empty non-refusal content")
+        # Only a SHORT non-YAML answer can be a whole-response policy refusal; a long reply that
+        # merely quotes a policy inside an extracted section must not be misread as a refusal.
+        if len(reply) < 1000 and not re.search(r"^meta:\s*$", reply, re.M) and SAFETY_REFUSAL_RE.search(reply):
+            raise ProviderRefused(f"{self.name} refused: {reply[:300]}")
+        return reply
+
+
+# Model routing for extraction. The subscription CLIs (glm, kimi1, claude) are kept for the KG
+# pipeline; scenario extraction uses the proxy models only. cc-sonnet is deliberately absent: it
+# draws on the same pool the operator's own Claude Code session uses.
 PROVIDERS = {"kimi": CliProvider("kimi", "kimi1", json_reply=False), "glm": CliProvider("glm", "glm", json_reply=True),
              # the operator's own Claude Code login; no tools, so it can only answer
              "sonnet": CliProvider("sonnet", "claude", json_reply=True, stdin=True,
-                                   args=("-p", "--model", "claude-sonnet-5-5", "--output-format", "json", "--tools", ""))}
+                                   args=("-p", "--model", "claude-sonnet-5-5", "--output-format", "json", "--tools", "")),
+             # proxy-routed models (LiteLLM at 127.0.0.1:4000)
+             "gpt-sol": ProxyProvider("gpt-sol", "gpt-sol"),
+             "gpt-luna": ProxyProvider("gpt-luna", "gpt-luna"),
+             "cc-minimax": ProxyProvider("cc-minimax", "cc-minimax"),
+             "go-kimi": ProxyProvider("go-kimi", "go-kimi")}
 
 
 @dataclass(frozen=True)

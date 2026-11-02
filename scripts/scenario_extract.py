@@ -1,19 +1,22 @@
-"""Scenario ("game files") extraction worker for ONE provider. One call per cluster, plus "continue" calls.
+"""Scenario ("game files") extraction worker. Runs one pass per cluster per model, plus "continue" calls.
 
-  scenario_extract.py --provider kimi [--limit N] [--cluster-ids 1,2]
+  scenario_extract.py --providers gpt-sol gpt-luna cc-minimax [--limit N] [--cluster-ids 1,2]
 
-Subscription CLIs only (same as kg_extract.py). Prompt: prompts/scenario_extract.md. The model answers
-in YAML and may stop with `CONTINUED: <key>`; we re-ask until `extraction_complete: true` or MAX_CALLS.
-Finishes with a `summary:` line.
+Runs against the LiteLLM proxy (http://127.0.0.1:4000) models. Prompt: prompts/scenario_extract.md.
+The model answers in YAML and may stop with `CONTINUED: <key>`; we re-ask until every required section
+is delivered or MAX_CALLS. Finishes with a `summary:` line.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import textwrap
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,8 +30,9 @@ DB = ROOT / "archive" / "manifest.sqlite3"
 MAX_CALLS = 20
 CALL_TIMEOUT = 5400          # a cluster is ~80k tokens in and a long YAML register out
 CANDIDATES = "SELECT id FROM scenario_clusters"
-# Claude (sonnet) is a fallback only: it may take a cluster once GLM has failed or refused it.
-FALLBACK_ONLY = {"sonnet": "SELECT cluster_id FROM scenario_passes WHERE provider='glm' AND status='failed'"}
+# The proxy models used for extraction. cc-sonnet is deliberately excluded: it draws on the same
+# pool the operator's own Claude Code session uses, so exhausting it would break the session.
+DEFAULT_PROVIDERS = ["gpt-sol", "gpt-luna", "cc-minimax"]
 
 
 YAML_SUFFIX = (
@@ -77,9 +81,10 @@ def delivered_keys(parts: list[str]) -> list[str]:
 
 
 def continuation_prompt(base: str, parts: list[str], have: list[str], marker: str | None) -> str:
-    """Each CLI call is a fresh session, so a continue call must carry the transcripts and what is already done."""
+    """Each call is stateless, so a continue call must carry the transcripts and what is already done."""
     tail = "\n".join("\n".join(parts).splitlines()[-40:])
-    todo = marker or f"resume at `{REQUIRED_KEYS[len(have)]}`"
+    missing = [k for k in REQUIRED_KEYS if k not in have]
+    todo = marker or (f"resume at `{missing[0]}`" if missing else "finish `gaps` and the terminal marker")
     return (base + "\n\nCONTINUATION. An earlier reply to this same task already delivered the top-level sections: "
             f"{', '.join(have)}. Do NOT reprint them. Output ONLY what remains ({todo}), as top-level YAML keys at "
             "column 0, in the same ID scheme and continuing after the IDs shown below. If the last delivered section "
@@ -111,16 +116,34 @@ def run_cluster(call, cid: int, media_ids: list[int], provider: str):
     if not doc.get("named_entities"):
         dump.write_text("\n\n----\n\n".join(parts), encoding="utf-8")
         raise ValueError(f"raw saved to {dump.name}; no usable 'named_entities'")
+    # A pass is only 'ok' if every required section is present AND carries a usable payload.
+    # Heading presence alone is not enough: a truncated later section still parses as a heading.
+    incomplete = []
+    for key in REQUIRED_KEYS:
+        value = doc.get(key)
+        expected = dict if key in ("meta", "scenario_frame") else (dict, list)
+        if not isinstance(value, expected):
+            incomplete.append(key)
+        elif not value and not re.search(rf"^{key}:\s*\n[ \t]+(?:\[\]|\{{\}})\s*$", body, re.M):
+            incomplete.append(key)         # empty section that is not an explicit [] or {}
+    if incomplete:
+        dump.write_text("\n\n----\n\n".join(parts), encoding="utf-8")
+        raise ValueError(f"raw saved to {dump.name}; empty or malformed sections: {incomplete}")
     if dropped:
         dump.write_text("\n\n----\n\n".join(parts), encoding="utf-8")
         print(f"cluster {cid}: dropped {dropped} unparseable records (raw in {dump.name})", flush=True)
-    return body, {"n_calls": calls}
+    return body, {"n_calls": calls, "model": pj.PROVIDERS[provider].model}
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--provider", choices=list(pj.PROVIDERS), required=True)
-    ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--providers", nargs="+", choices=list(pj.PROVIDERS), default=None,
+                    help="models to run (default: the proxy models)")
+    ap.add_argument("--provider", choices=list(pj.PROVIDERS), default=None,
+                    help="single model (alias for --providers with one entry)")
+    ap.add_argument("--workers", type=int, default=6, help="shared total in-flight job budget")
+    ap.add_argument("--per-provider", type=int, default=2, help="maximum in-flight jobs per model")
+    ap.add_argument("--limit", type=int, default=None, help="max clusters per provider")
     ap.add_argument("--cluster-ids")
     ap.add_argument("--retry-failed", action="store_true",
                     help="also let this provider take over clusters the OTHER provider failed (not only safety refusals)")
@@ -130,41 +153,73 @@ def main() -> int:
         for cid, pv in pj.refused(DB, pj.SCENARIO):
             print(f"cluster {cid} blocked by {pv}")
         return 0
+    providers = a.providers or ([a.provider] if a.provider else DEFAULT_PROVIDERS)
+    if len(set(providers)) != len(providers):
+        ap.error("--providers must not contain duplicates")
+    if a.workers < len(providers) or a.per_provider < 1 or (a.limit is not None and a.limit < 1):
+        ap.error("workers must cover each provider; per-provider and limit must be positive")
+    if not os.environ.get("LITELLM_MASTER_KEY"):
+        ap.error("LITELLM_MASTER_KEY is unset")
     ids = [int(x) for x in a.cluster_ids.split(",")] if a.cluster_ids else None
-    for _ in range(30):                         # the other provider's worker may hold the writer lock
+    for _ in range(30):                         # the other worker may hold the writer lock
         try:
             db.init_db(DB)
             break
         except db.WriterLockError:
             time.sleep(2)
-    provider = pj.PROVIDERS[a.provider]
+    else:
+        raise SystemExit("could not acquire the database writer lock")
     cand = CANDIDATES + (" WHERE id IN (%s)" % ",".join(str(i) for i in ids) if ids else "")
-    if a.provider in FALLBACK_ONLY:
-        cand = f"SELECT id FROM ({cand}) WHERE id IN ({FALLBACK_ONLY[a.provider]})"
-    counts = {o: 0 for o in pj.Outcome}
+    counts = {name: {o: 0 for o in pj.Outcome} for name in providers}
+    started = {name: 0 for name in providers}
+    lock = threading.Lock()
+    stop_all = threading.Event()
+    stopped = {name: threading.Event() for name in providers}
     t0 = time.monotonic()
-    while a.limit is None or sum(counts.values()) - counts[pj.Outcome.RELEASED] < a.limit:
-        keys = pj.claim(DB, pj.SCENARIO, a.provider, cand, retry_failed=a.retry_failed)
-        if not keys:
-            break
-        cid = keys[0]
-        media = json.loads(db.connect(DB).execute("SELECT media_ids FROM scenario_clusters WHERE id=?", (cid,)).fetchone()[0])
 
-        def work(call):
-            body, extra = run_cluster(call, cid, media, a.provider)
-            return body, extra
-        outcome = pj.run_job(DB, pj.SCENARIO, provider, cid, work, timeout=CALL_TIMEOUT)
-        counts[outcome] += 1
-        print(f"cluster {cid}: {outcome.value}", flush=True)
-        if outcome is pj.Outcome.RELEASED:
-            print("STOP: provider rate-limited or out of quota; cluster released for a later retry", flush=True)
-            break
-        if counts[pj.Outcome.FAILED] + counts[pj.Outcome.REFUSED] >= 3 and counts[pj.Outcome.OK] == 0:
-            print("STOP: 3 failures with no success; provider down", flush=True)
-            break
-    print(f"summary: provider={a.provider} ok={counts[pj.Outcome.OK]} failed={counts[pj.Outcome.FAILED]} "
-          f"refused={counts[pj.Outcome.REFUSED]} released={counts[pj.Outcome.RELEASED]} "
-          f"minutes={(time.monotonic()-t0)/60:.1f}", flush=True)
+    def loop(name: str) -> None:
+        provider = pj.PROVIDERS[name]
+        while not stop_all.is_set() and not stopped[name].is_set():
+            with lock:
+                if a.limit is not None and started[name] >= a.limit:
+                    return
+                started[name] += 1
+            keys = pj.claim(DB, pj.SCENARIO, name, cand, retry_failed=a.retry_failed)
+            if not keys:
+                return
+            cid = keys[0]
+            conn = db.connect(DB)
+            try:
+                media = json.loads(conn.execute("SELECT media_ids FROM scenario_clusters WHERE id=?", (cid,)).fetchone()[0])
+            finally:
+                conn.close()
+
+            def work(call):
+                return run_cluster(call, cid, media, name)
+
+            outcome = pj.run_job(DB, pj.SCENARIO, provider, cid, work, timeout=CALL_TIMEOUT)
+            with lock:
+                counts[name][outcome] += 1
+                failed = counts[name][pj.Outcome.FAILED] + counts[name][pj.Outcome.REFUSED]
+                if outcome is pj.Outcome.RELEASED or (failed >= 3 and counts[name][pj.Outcome.OK] == 0):
+                    stopped[name].set()
+                print(f"{name} cluster {cid}: {outcome.value}", flush=True)
+                if outcome is pj.Outcome.RELEASED:
+                    print(f"STOP {name}: quota/rate limit/transport error; released for retry", flush=True)
+
+    with ThreadPoolExecutor(max_workers=a.workers) as pool:
+        futures = [pool.submit(loop, name) for _ in range(a.per_provider) for name in providers]
+        try:
+            for future in futures:
+                future.result()
+        except KeyboardInterrupt:
+            stop_all.set()          # let in-flight calls finish and persist their results
+            raise
+    for name in providers:
+        n = counts[name]
+        print(f"summary: provider={name} ok={n[pj.Outcome.OK]} failed={n[pj.Outcome.FAILED]} "
+              f"refused={n[pj.Outcome.REFUSED]} released={n[pj.Outcome.RELEASED]} "
+              f"minutes={(time.monotonic()-t0)/60:.1f}", flush=True)
     return 0
 
 
