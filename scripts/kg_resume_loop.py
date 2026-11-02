@@ -16,10 +16,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.archive import db  # noqa: E402
+from src.archive import provider_jobs as pj  # noqa: E402
 
 DB = ROOT / "archive" / "manifest.sqlite3"
 INTERVAL = 600
-PROVIDERS = {"kimi": ["kimi1"], "glm": ["glm"]}
+PROVIDERS = {name: [p.wrapper] for name, p in pj.PROVIDERS.items() if name != "sonnet"}   # Claude is a manual fallback only
 THREADS = {"kimi": "6", "glm": "4"}
 PROBE = "Reply with exactly the word: ok. Do not use any tools."
 
