@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import csv
+import sqlite3
+import sys
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -10,6 +12,24 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 EXP = ROOT / "archive" / "exports"
+DB = ROOT / "archive" / "manifest.sqlite3"
+
+
+def pass_state() -> tuple[list[int], list[int], list[int], dict[int, list[str]]]:
+    """(clusters with an ok pass, clusters with no ok pass, all clusters, provider per cluster).
+
+    Read straight from the manifest so the report never quotes a stale hand-written list.
+    """
+    conn = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
+    try:
+        all_ids = [r[0] for r in conn.execute("SELECT id FROM scenario_clusters ORDER BY id")]
+        ok = {r[0] for r in conn.execute("SELECT DISTINCT cluster_id FROM scenario_passes WHERE status='ok'")}
+        providers: dict[int, list[str]] = {}
+        for cid, prov, err in conn.execute("SELECT cluster_id, provider, error FROM scenario_passes ORDER BY cluster_id, provider"):
+            providers.setdefault(cid, []).append(prov)
+    finally:
+        conn.close()
+    return sorted(ok), [c for c in all_ids if c not in ok], all_ids, providers
 
 
 def days(a, b):
@@ -36,8 +56,10 @@ def main() -> None:
     L = []
     w = L.append
     clusters = u["meta"]["clusters_merged"]
-    w(f"# Scenario cross-check and combined analysis\n\nClusters merged: {clusters}. Absent (failed, refused or not yet run): 1, 2, 3 "
-      "(1 and 3 refused by GLM and failed on Kimi or refused by both; 2 is waiting on Kimi quota). Every conclusion below covers only the transcripts of the merged clusters.\n")
+    ok_ids, missing_ids, all_ids, providers = pass_state()
+    w(f"# Scenario cross-check and combined analysis\n\nClusters merged: {clusters}. "
+      f"Absent (failed, refused or not yet run): {', '.join(map(str, missing_ids)) or 'none'}. "
+      "Every conclusion below covers only the transcripts of the merged clusters.\n")
     w("## Scale\n")
     w(f"- Entities: {len(ids)} with unique IDs ({dict(Counter(r['type'] for r in ids))}); "
       f"{sum(len(r['clusters'].split(',')) > 1 for r in ids)} appear in 2+ clusters. Map: `scenario_entity_ids.csv`.")
@@ -77,11 +99,19 @@ def main() -> None:
     w(f"**Likely-duplicate entity pairs**: {len(dup)} in `scenario_entity_dupe_candidates.csv`. Never auto-merged: "
       "many are parent/child (BBC vs BBC Media Action) and are correctly separate.\n")
     w("## Coverage gaps and weak areas\n")
-    w("- Clusters 1, 2 and 3 are not in the rule set: 1 failed on Kimi and was refused by GLM, 2 failed on GLM and awaits Kimi quota, 3 was refused by both providers.")
-    w("- Cluster 4 (GLM) dropped 77 unparseable records; its 16 rules and 22 mechanics come from what survived and rest on one cluster.")
+    if missing_ids:
+        detail = "; ".join(f"{c} ({', '.join(providers.get(c, ['not started']))})" for c in missing_ids[:12])
+        more = f" and {len(missing_ids) - 12} more" if len(missing_ids) > 12 else ""
+        w(f"- {len(missing_ids)} of {len(all_ids)} clusters have no finished pass: {detail}{more}.")
+    else:
+        w(f"- Every one of the {len(all_ids)} clusters has a finished pass.")
     w("- Each cluster has a different as_of date, so stat spreads mix change and disagreement.")
-    w("- Single provider per cluster: no cluster has been cross-run, so provider bias is unmeasured.")
-    w("- Cluster 8 dropped 10 malformed records; cluster 6 mechanics had no IDs (positional IDs assigned).")
+    cross = [c for c in ok_ids if len(providers.get(c, [])) > 1]
+    if cross:
+        w(f"- {len(cross)} clusters were cross-run by more than one provider ({', '.join(map(str, cross[:10]))}), "
+          "so provider bias can be compared there; the rest are single-provider.")
+    else:
+        w("- Single provider per cluster: no cluster has been cross-run, so provider bias is unmeasured.")
     w("- Rule consolidation is judgement: groupings are in the curated file and can be disputed there.")
     (EXP / "scenario_analysis.md").write_text("\n".join(L) + "\n")
     print("wrote scenario_analysis.md", len(L), "lines")
