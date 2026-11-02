@@ -21,3 +21,6 @@ cookies*
 archive/**
 !archive/**/
 !archive/**/.gitkeep
+
+# Local agent/plugin state (per-developer tool enablement, not project config)
+.claude/
